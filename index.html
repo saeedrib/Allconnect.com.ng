@@ -498,6 +498,68 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 #student-details-view .details-help{text-align:center;color:#718096;font-size:12px;margin-top:20px}
 #student-details-view .details-help .text-button{border:0;background:none;color:#08764e;font-weight:800}
 @media(max-width:620px){#student-details-view .details-shell{width:94%;padding:22px 0 54px}#student-details-view .details-intro{padding:24px 20px;border-radius:19px}#student-details-view .details-intro h1{font-size:29px}#student-details-view .details-steps{gap:7px}#student-details-view .details-steps .step{font-size:10px}#student-details-view .details-steps i{width:15px}#student-details-view .details-card{padding:19px;border-radius:18px}#student-details-view .details-card-heading h2{font-size:19px}#student-details-view .form-grid{grid-template-columns:1fr;gap:0}}
+
+/* AllConnect dashboard polish: real dashboard markup */
+#dashboard-view{background:#f7f9fc!important;color:#1f2937}
+#dashboard-view .dash-shell{width:min(1040px,94%);padding:22px 0 108px}
+#dashboard-view .student-welcome{position:relative;overflow:hidden;margin:8px 0 18px;padding:25px 24px;border-radius:20px;background:linear-gradient(115deg,#102a43 0%,#174b63 62%,#087653 100%);color:#fff;box-shadow:0 14px 30px rgba(16,42,67,.13)}
+#dashboard-view .student-welcome:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff28;border-radius:50%;right:-38px;top:-95px;box-shadow:0 0 0 22px #ffffff0b,0 0 0 44px #ffffff08}
+#dashboard-view .student-welcome .eyebrow{color:#a7f3d0}
+#dashboard-view .student-welcome h1{position:relative;z-index:1;color:#fff;font-size:clamp(23px,5vw,31px);letter-spacing:-.7px;margin:8px 0}
+#dashboard-view .student-welcome p{position:relative;z-index:1;color:#e0edf1;font-size:13px;max-width:580px;margin:0 0 16px}
+#dashboard-view .student-welcome .btn{position:relative;z-index:1;background:#fff;color:#075b43;border-radius:11px;padding:11px 16px}
+#dashboard-view .deadline-notice{border:1px solid #dbeafe;background:#eff6ff;color:#1e40af;padding:12px 15px;border-radius:13px;font-size:12px;margin:0 0 14px}
+#dashboard-view .application-progress{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:7px;background:#fff;border:1px solid #e5eaf0;border-radius:16px;padding:15px;margin:0 0 16px;box-shadow:0 4px 16px rgba(15,23,42,.035)}
+#dashboard-view .progress-step{display:flex;align-items:center;gap:7px;min-width:0}
+#dashboard-view .progress-step>span{flex:0 0 27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#eef2f7;color:#64748b;font-size:11px;font-weight:850}
+#dashboard-view .progress-step strong{display:block;color:#334155;font-size:10px;line-height:1.25}
+#dashboard-view .progress-step small{display:block;color:#94a3b8;font-size:9px}
+#dashboard-view .progress-step.is-complete>span,#dashboard-view .progress-step.is-current>span{background:#d1fae5;color:#047857}
+#dashboard-view .application-progress>i{height:2px;width:100%;background:#e5e7eb}
+#dashboard-view .deadline-countdown-card,#dashboard-view .allocation-card,#dashboard-view .student-summary-card{background:#fff;border:1px solid #e5eaf0;border-radius:18px;padding:19px;margin:0 0 16px;box-shadow:0 5px 18px rgba(15,23,42,.035)}
+#dashboard-view .deadline-countdown-card{display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(120deg,#fff,#f0faf5)}
+#dashboard-view .countdown-kicker,#dashboard-view .allocation-label,#dashboard-view .summary-label{font-size:10px;font-weight:850;letter-spacing:.09em;color:#64748b}
+#dashboard-view .deadline-countdown-card h2{font-size:18px;color:#102a43;margin:5px 0}
+#dashboard-view .deadline-countdown-card p{font-size:11px;color:#64748b;margin:0}
+#dashboard-view .countdown-units{display:flex;gap:8px}
+#dashboard-view .countdown-units>div{min-width:48px;text-align:center;background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:7px 5px}
+#dashboard-view .countdown-units strong{display:block;color:#047857;font-size:18px}
+#dashboard-view .countdown-units small{font-size:9px;color:#64748b}
+#dashboard-view .allocation-card{border-left:4px solid #10b981}
+#dashboard-view .allocation-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#dashboard-view .allocation-icon{width:32px;height:32px;display:grid;place-items:center;background:#ecfdf5;color:#047857;border-radius:10px;font-weight:900}
+#dashboard-view .allocation-tag{margin-left:auto;color:#64748b;font-size:9px;background:#f1f5f9;border-radius:20px;padding:5px 8px}
+#dashboard-view .allocation-amount{display:block;color:#102a43;font-size:30px;letter-spacing:-1px;margin:9px 0 3px}
+#dashboard-view .allocation-card>p{font-size:11px;color:#64748b;margin:0 0 13px}
+#dashboard-view .allocation-lock{display:flex;gap:10px;padding:12px;background:#f8fafc;border:1px solid #e9eef3;border-radius:12px}
+#dashboard-view .allocation-lock strong,#dashboard-view .allocation-lock small{display:block}
+#dashboard-view .allocation-lock strong{font-size:11px;color:#334155}
+#dashboard-view .allocation-lock small{font-size:10px;color:#64748b;line-height:1.5;margin-top:3px}
+#dashboard-view .student-summary-card{padding:18px}
+#dashboard-view .summary-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px}
+#dashboard-view .status-pill{display:inline-block;margin-top:5px}
+#dashboard-view .tracking-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:13px;border-top:1px solid #edf1f5}
+#dashboard-view .tracking-row strong{display:block;font-size:14px;color:#102a43;overflow-wrap:anywhere}
+#dashboard-view .copy-tracking{border:1px solid #d1fae5;background:#ecfdf5;color:#047857;padding:8px 12px;border-radius:9px;font-size:11px;font-weight:800}
+#dashboard-view .panel{background:#fff;border:1px solid #e5eaf0;border-radius:17px;box-shadow:0 5px 18px rgba(15,23,42,.035)}
+#dashboard-view .receipt-workflow-panel{margin-top:16px}
+#dashboard-view .student-bottom-nav{background:rgba(255,255,255,.97);backdrop-filter:blur(12px);box-shadow:0 -5px 24px rgba(15,23,42,.08)}
+@media(max-width:620px){
+ #dashboard-view .dash-shell{width:92%;padding:15px 0 108px}
+ #dashboard-view .student-welcome{padding:21px 18px;border-radius:17px}
+ #dashboard-view .student-welcome h1{font-size:23px}
+ #dashboard-view .application-progress{gap:3px;padding:11px 7px}
+ #dashboard-view .progress-step{flex-direction:column;align-items:center;text-align:center;gap:4px}
+ #dashboard-view .progress-step strong{font-size:8px}
+ #dashboard-view .progress-step small{display:none}
+ #dashboard-view .progress-step>span{width:24px;height:24px;flex-basis:24px}
+ #dashboard-view .application-progress>i{min-width:5px}
+ #dashboard-view .deadline-countdown-card{align-items:flex-start;flex-direction:column}
+ #dashboard-view .countdown-units{width:100%}
+ #dashboard-view .countdown-units>div{flex:1}
+ #dashboard-view .allocation-amount{font-size:27px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js?v=20261128-continue-fix"></script>
