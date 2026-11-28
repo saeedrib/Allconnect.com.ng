@@ -154,11 +154,7 @@ async function loadAdminReceiptReviews(applications) {
 async function saveReceiptReview(applicationId, receiptId, button) {
   const status = $("receipt-status-" + receiptId)?.value;
   const note = $("receipt-note-" + receiptId)?.value.trim() || null;
-  const enabled = $("withdraw-enabled-" + applicationId)?.checked || false;
-  if (enabled && status !== "verified") {
-    showMessage("admin-msg", "Verify the receipt before enabling withdrawal.");
-    return;
-  }
+  const enabled = status === "verified" && ($("withdraw-enabled-" + applicationId)?.checked || false);
   button.disabled = true; button.textContent = "Saving…";
   const { error: receiptError } = await supabase.from("student_receipts").update({
     status, admin_note: note, reviewed_at: status === "pending" ? null : new Date().toISOString()
