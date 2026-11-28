@@ -733,11 +733,9 @@ async function handleApplication(event) {
     let newlyCreatedApplication = false;
 
     if (applicationId) {
-      const { data: updated, error } = await supabase.from("loan_applications")
-        .update(details).eq("id", applicationId).eq("user_id", currentUser.id)
-        .select("id").maybeSingle();
+      const { error } = await supabase.from("loan_applications")
+        .update(details).eq("id", applicationId).eq("user_id", currentUser.id);
       if (error) throw error;
-      if (!updated?.id) throw new Error("Your application record could not be updated. Please sign out and sign in again, then retry.");
     } else {
       const payload = {
         ...details,
