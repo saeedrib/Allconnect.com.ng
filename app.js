@@ -215,7 +215,7 @@ async function loadAdminReceiptReviews(applications) {
       else link = "Receipt stored (preview unavailable)";
     }
     const receiptStatus = r?.status || "not_uploaded";
-    const options = ["pending","verified","rejected"].map(v => `<option value="${v}" ${receiptStatus===v?"selected":""}>${v.replaceAll("_"," ")}</option>`).join("");
+    const options = [["pending","Pending"],["verified","Approved"],["rejected","Rejected"]].map(([v,label]) => `<option value="${v}" ${receiptStatus===v?"selected":""}>${label}</option>`).join("");
     const checked = app.withdrawal_enabled ? "checked" : "";
     const disabled = receiptStatus !== "verified" ? "disabled" : "";
     return `<tr>
@@ -457,7 +457,7 @@ async function loadReceiptWorkflow(application) {
   const current = $("receipt-current");
   const status = receipt?.status || "not_uploaded";
   if (pill) {
-    pill.textContent = status === "not_uploaded" ? "Not uploaded" : status.replaceAll("_"," ");
+    pill.textContent = status === "not_uploaded" ? "Not uploaded" : status === "verified" ? "Approved" : status.replaceAll("_"," ");
     pill.className = "receipt-status-pill " + (["pending","verified","rejected"].includes(status) ? status : "");
   }
   if (receipt) {
