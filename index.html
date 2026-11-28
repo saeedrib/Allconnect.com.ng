@@ -404,6 +404,39 @@ body{background:#f8fafc;color:#1f2937}
 .allocation-lock strong{display:block;font-size:12px}
 .allocation-lock small{display:block;font-size:11px;line-height:1.55;margin-top:3px}
 @media(max-width:600px){.details-shell{padding-top:12px}.details-intro{padding-top:15px}.details-steps{gap:6px;font-size:10px}.details-steps i{width:14px}.details-card{border-radius:18px}.deadline-countdown-card{align-items:flex-start;flex-direction:column;padding:19px}.countdown-units{width:100%}.countdown-units div{flex:1;min-width:0}.allocation-card{padding:19px}.allocation-tag{margin-left:0}}
+
+/* Private receipt review and withdrawal workflow */
+.receipt-workflow-panel{border:1px solid #dcebe3}
+.receipt-status-pill{display:inline-flex;align-items:center;padding:7px 11px;border-radius:30px;background:#eef2f6;color:#425466;font-size:11px;font-weight:850;white-space:nowrap}
+.receipt-status-pill.pending{background:#fff4d8;color:#946200}.receipt-status-pill.verified{background:#e2f5e9;color:#08764f}.receipt-status-pill.rejected{background:#fde8e8;color:#b42318}
+.receipt-step-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.receipt-step{display:flex;gap:9px;padding:13px;border:1px solid #e5edf0;border-radius:13px;background:#fbfdfe}
+.receipt-step>span{flex:0 0 25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#e4f3ea;color:#147052;font-size:12px;font-weight:900}
+.receipt-step strong{display:block;font-size:12px;color:#243b53}.receipt-step small{display:block;color:#718096;font-size:11px;line-height:1.45;margin-top:4px}
+.receipt-upload-area{padding:16px;border:1px dashed #a9cbbb;border-radius:14px;background:#f7fbf8;display:grid;gap:10px}
+.receipt-upload-area label{font-size:13px;font-weight:800;color:#243b53}
+.receipt-upload-area input{width:100%;padding:10px;border:1px solid #d7e1e9;border-radius:10px;background:#fff}
+.receipt-upload-area .btn{justify-self:start}
+.receipt-current{margin-top:12px;padding:12px;border-radius:12px;background:#f2f7f4;color:#365b49;font-size:12px}
+.receipt-current a{font-weight:850;color:#08764f}
+.withdrawal-request-area{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:17px;padding:17px;border-radius:15px;background:#f2f8f4;border:1px solid #d8eade}
+.withdrawal-request-area small{display:block;color:#527365;font-size:10px;font-weight:900;letter-spacing:.08em}
+.withdrawal-request-area strong{display:block;color:#08764f;font-size:28px;margin:3px 0}
+.withdrawal-request-area p{font-size:11px;color:#61756a;margin:0;max-width:480px;line-height:1.5}
+.withdrawal-request-area .btn{white-space:nowrap}.withdrawal-request-area .btn:disabled{opacity:.6;cursor:not-allowed}
+.withdrawal-request-status{margin-top:10px;padding:12px;border-radius:12px;background:#eef4f8;color:#36536a;font-size:12px}
+.receipt-disclaimer{font-size:10px;line-height:1.5;color:#7b8794;margin:13px 0 0}
+.admin-review-table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px}
+.admin-review-table th,.admin-review-table td{padding:11px;border-bottom:1px solid #e8edf1;text-align:left;vertical-align:top}
+.admin-review-table th{background:#f7fafb;color:#526575;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.admin-review-table select,.admin-review-table input[type=text]{max-width:170px;padding:8px;border:1px solid #d7e1e9;border-radius:8px;background:#fff}
+.admin-review-table .btn{padding:8px 11px;font-size:11px}
+.admin-receipt-actions{display:grid;gap:7px;min-width:155px}
+.admin-receipt-actions label{font-size:10px;color:#64748b}
+.admin-receipt-actions input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+.admin-receipt-actions small{color:#718096;line-height:1.4}
+@media(max-width:650px){.receipt-step-list{grid-template-columns:1fr}.withdrawal-request-area{align-items:flex-start;flex-direction:column}.withdrawal-request-area .btn{width:100%}.receipt-upload-area .btn{width:100%}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js"></script>
@@ -497,6 +530,28 @@ body{background:#f8fafc;color:#1f2937}
       <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
       <div class="msg" id="dashboard-msg" role="status"></div>
       <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Your submitted student information.</p></div></div><div class="details-grid" id="application-details"></div></div>
+
+      <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
+        <div class="panel-head"><div><h2>School fee receipt &amp; withdrawal</h2><p class="muted">Upload your official school-fee receipt after payment. Our team will review it.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
+        <div class="receipt-step-list">
+          <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Pay your institution through its official payment channel.</small></div></div>
+          <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>PDF, JPG or PNG. Maximum file size: 10 MB.</small></div></div>
+          <div class="receipt-step"><span>3</span><div><strong>Admin verification</strong><small>Withdrawal is considered only after the receipt is verified and funds are made available.</small></div></div>
+        </div>
+        <div class="receipt-upload-area" id="receipt-upload-area">
+          <label for="school-fee-receipt">Choose official school-fee receipt</label>
+          <input id="school-fee-receipt" type="file" accept="application/pdf,image/jpeg,image/png">
+          <button class="btn btn-primary" id="upload-receipt-btn" type="button">Upload receipt securely</button>
+        </div>
+        <div class="receipt-current" id="receipt-current" style="display:none"></div>
+        <div class="msg" id="receipt-msg" role="status"></div>
+        <div class="withdrawal-request-area" id="withdrawal-request-area">
+          <div><small>STUDENT SUPPORT ALLOCATION</small><strong>₦115,000</strong><p id="withdrawal-explanation">Withdrawal is locked until your receipt is verified and an admin confirms funds are available.</p></div>
+          <button class="btn btn-primary" id="request-withdrawal-btn" type="button" disabled>Withdrawal locked</button>
+        </div>
+        <div class="withdrawal-request-status" id="withdrawal-request-status" style="display:none"></div>
+        <p class="receipt-disclaimer">Receipt verification does not itself mean money has been transferred. Any payout is recorded by the administrators after they confirm funds and complete payment.</p>
+      </section>
       <div class="panel" id="settings-panel" style="display:none"><h2>Account settings</h2><p class="muted">Change your account password securely.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted">This application does not request BVN, bank account number, or bank name. Never share your password, OTP, or banking PIN.</p></div>
     </div>
   </div>
@@ -519,6 +574,9 @@ body{background:#f8fafc;color:#1f2937}
   </div>
 
   <div class="panel"><div class="panel-head"><div><h2>Student applications</h2><p class="muted">Review submissions and update their status. Changes are saved to Supabase.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
+
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Receipt verification &amp; withdrawal access</h2><p class="muted">Open private receipt files, verify or reject them, and enable withdrawal only when verified and funds are available.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Withdrawal requests</h2><p class="muted">Record payment outcomes after your team completes the payout outside this portal.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
   <div class="notice"><strong>Admin security:</strong> This page checks the signed-in account's role in Supabase. Database Row Level Security remains responsible for protecting records. Do not share admin passwords or OTP codes.</div>
 </div></section>
 
