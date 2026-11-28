@@ -530,9 +530,9 @@ body{background:#f8fafc;color:#1f2937}
         <div class="countdown-units"><div><strong id="countdown-days">—</strong><small>Days</small></div><div><strong id="countdown-hours">—</strong><small>Hours</small></div><div><strong id="countdown-minutes">—</strong><small>Minutes</small></div></div>
       </section>
       <section class="allocation-card">
-        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">STUDENT SUPPORT ALLOCATION</span><span class="allocation-tag">Student information</span></div>
+        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">CONFIRMED PROGRAMME SUPPORT AMOUNT</span><span class="allocation-tag">Subject to verification</span></div>
         <strong class="allocation-amount">₦115,000</strong>
-        <p>This is the support allocation amount displayed for registered students. It is not cash already paid into your account.</p>
+        <p>The confirmed programme support amount is ₦115,000 per eligible applicant. This amount is not a payment already made; disbursement follows the programme verification and approval process.</p>
         <div class="allocation-lock"><span>🔒</span><div><strong>Withdrawal is not yet available</strong><small>After paying your school fees, submit your official receipt for admin verification. Withdrawal can only be enabled after verification and confirmation that funds are available.</small></div></div>
       </section>
       <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
@@ -540,7 +540,7 @@ body{background:#f8fafc;color:#1f2937}
       <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Your submitted student information.</p></div></div><div class="details-grid" id="application-details"></div></div>
 
       <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
-        <div class="panel-head"><div><h2>School fee receipt &amp; withdrawal</h2><p class="muted">Upload your official school-fee receipt after payment. Our team will review it.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
+        <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Submit your official tuition payment receipt for administrative verification and await the outcome of the review.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
         <div class="receipt-step-list">
           <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Pay your institution through its official payment channel.</small></div></div>
           <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>PDF, JPG or PNG. Maximum file size: 10 MB.</small></div></div>
@@ -581,10 +581,10 @@ body{background:#f8fafc;color:#1f2937}
     </div>
   </div>
 
-  <div class="panel"><div class="panel-head"><div><h2>Student applications</h2><p class="muted">Review submissions and update their status. Changes are saved to Supabase.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
+  <div class="panel"><div class="panel-head"><div><h2>Applicant records and assessment</h2><p class="muted">Review submitted records and record the appropriate assessment outcome.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
 
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Receipt verification &amp; withdrawal access</h2><p class="muted">Open private receipt files, verify or reject them, and enable withdrawal only when verified and funds are available.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Withdrawal requests</h2><p class="muted">Record payment outcomes after your team completes the payout outside this portal.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Tuition receipt verification and disbursement authorisation</h2><p class="muted">Review submitted evidence and authorise disbursement only after verification and confirmation of available programme funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Disbursement requests</h2><p class="muted">Review applicant bank details and record the outcome only after the transfer has been completed.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
   <div class="notice"><strong>Admin security:</strong> This page checks the signed-in account's role in Supabase. Database Row Level Security remains responsible for protecting records. Do not share admin passwords or OTP codes.</div>
 </div></section>
 
