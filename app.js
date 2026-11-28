@@ -783,7 +783,19 @@ function updateDeadlineCountdown() {
   if (message) message.textContent = "Time remaining to complete your application.";
 }
 
+function addPageScrollControls() {
+  if (document.getElementById("page-scroll-controls")) return;
+  const controls = document.createElement("div");
+  controls.id = "page-scroll-controls";
+  controls.className = "page-scroll-controls";
+  controls.innerHTML = '<button type="button" id="scroll-page-top" aria-label="Scroll to top" title="Scroll to top">↑</button><button type="button" id="scroll-page-bottom" aria-label="Scroll to bottom" title="Scroll to bottom">↓</button>';
+  document.body.appendChild(controls);
+  document.getElementById("scroll-page-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.getElementById("scroll-page-bottom").addEventListener("click", () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }));
+}
+
 function init() {
+  addPageScrollControls();
   $("app-state").insertAdjacentHTML("beforeend", STATES.map(s => `<option value="${s}">${s}</option>`).join(""));
   updateDeadlineCountdown();
   setInterval(updateDeadlineCountdown, 60000);
