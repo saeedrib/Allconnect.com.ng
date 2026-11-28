@@ -33,10 +33,15 @@ function setNavigation() {
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-function statusText(value) { return String(value || "pending").replaceAll("_", " "); }
+function statusText(value) {
+  const status = String(value || "pending");
+  if (status === "declined" || status === "rejected") return "Rejected";
+  return status.replaceAll("_", " ");
+}
 
 function applyStudentStatusTheme(status) {
-  const key = String(status || "pending").toLowerCase().replaceAll(" ", "_");
+  let key = String(status || "pending").toLowerCase().replaceAll(" ", "_");
+  if (key === "declined") key = "rejected";
   const allowed = ["pending","under_review","approved","rejected"];
   const theme = allowed.includes(key) ? key : "pending";
   const statusCard = $("stat-status")?.closest(".stat-card");
@@ -102,8 +107,9 @@ async function loadAdminDashboard() {
       rows.map(row => {
         const p = row.personal_details || {};
         const id = escapeHTML(row.id);
-        const status = String(row.status || "pending");
-        const options = ["pending","under_review","approved","rejected"].map(v => `<option value="${v}" ${status===v?"selected":""}>${escapeHTML(statusText(v))}</option>`).join("");
+        const status = String(row.status || "pending") === "declined" ? "rejected" : String(row.status || "pending");
+        const statusOptions = [["pending","Pending"],["under_review","Under review"],["approved","Approved"],["declined","Rejected"]];
+        const options = statusOptions.map(([v,label]) => `<option value="${v}" ${(status===v || (v==="declined" && status==="rejected"))?"selected":""}>${label}</option>`).join("");
         return `<tr><td><strong>${escapeHTML(p.full_name || "—")}</strong><small>${escapeHTML(row.user_id || "")}</small></td><td>${escapeHTML(row.institution_name || "—")}<small>${escapeHTML(row.course_of_study || "—")}</small></td><td>${escapeHTML(row.student_id || "—")}</td><td>${escapeHTML(p.state_of_origin || "—")}</td><td>${escapeHTML(row.tracking_id || "—")}</td><td><select class="admin-status" id="status-${id}">${options}</select></td><td><button class="btn btn-primary admin-save" data-id="${id}" type="button">Save</button></td></tr>`;
       }).join("") + "</tbody></table></div>";
     box.querySelectorAll(".admin-save").forEach(btn => btn.addEventListener("click", () => updateApplicationStatus(btn.dataset.id, btn)));
@@ -215,8 +221,9 @@ async function bulkUpdateApplications(status) {
   const buttons = document.querySelectorAll(".bulk-status-btn");
   buttons.forEach(button => button.disabled = true);
   clearMessage("admin-msg");
+  const databaseStatus = status === "rejected" ? "declined" : status;
   const { error } = await supabase.from("loan_applications")
-    .update({ status })
+    .update({ status: databaseStatus })
     .neq("id", "00000000-0000-0000-0000-000000000000");
   buttons.forEach(button => button.disabled = false);
   if (error) {
