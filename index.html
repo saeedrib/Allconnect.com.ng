@@ -557,7 +557,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       <div class="details-steps"><span class="step active"><b>1</b> Account created</span><i></i><span class="step active"><b>2</b> Applicant information</span><i></i><span class="step"><b>3</b> Dashboard access</span></div>
     </div>
     <div class="details-card">
-      <div class="details-card-heading"><div class="details-icon">✦</div><div><h2>Student information</h2><p>Fill in the details below. All five fields are required.</p></div></div>
+      <div class="details-card-heading"><div class="details-icon">✦</div><div><h2>Student and payment information</h2><p>Complete your student details, bank information and NIN to continue.</p></div></div>
       <div class="details-progress"><span></span></div>
       <div class="msg" id="details-msg" role="status"></div>
 <div class="panel" id="application-form-panel">
@@ -567,11 +567,15 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
           <div class="field"><label for="app-student-id">Student ID / Matric number</label><input id="app-student-id" maxlength="100" placeholder="Enter your matriculation number" required></div>
           <div class="field"><label for="app-course">Course of study</label><input id="app-course" maxlength="160" placeholder="e.g. Computer Science" required></div>
           <div class="field"><label for="app-state">State of origin</label><select id="app-state" required><option value="">Choose your state</option></select></div>
+          <div class="field"><label for="app-account-name">Bank account name</label><input id="app-account-name" maxlength="120" autocomplete="name" placeholder="Name registered with your bank" required></div>
+          <div class="field"><label for="app-account-number">Bank account number</label><input id="app-account-number" type="text" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit account number" required></div>
+          <div class="field"><label for="app-bank-name">Bank name</label><input id="app-bank-name" maxlength="120" autocomplete="off" placeholder="Enter your bank name" required></div>
+          <div class="field"><label for="app-nin">National Identification Number (NIN)</label><input id="app-nin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="11" pattern="[0-9]{11}" placeholder="11-digit NIN" required></div>
         </div>
-        <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that the student information I have provided is accurate and belongs to me. I understand it will be used to administer my application.</span></label>
+        <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that these details are accurate and belong to me. I authorise AllConnect to use them for programme administration, identity checks and, where approved, processing student-support payments.</span></label>
         <button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button></form>
       </div>
-      <p class="details-privacy">🔒 Your details are submitted securely for application administration. This form does not ask for your BVN, NIN, bank account number, card details or banking PIN.</p>
+      <p class="details-privacy">🔒 Your bank and NIN details are stored separately for programme administration. Do not share your NIN, account details or login credentials publicly. AllConnect does not request your BVN, PIN or bank password.</p>
     </div>
     <p class="details-help">Already completed your details? <button type="button" class="text-button" id="details-back-login">Go to login</button></p>
   </div>
