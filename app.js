@@ -16,6 +16,7 @@ function showView(name) {
   document.querySelectorAll(".view").forEach(v => { v.style.display = "none"; });
   const target = $(`${name}-view`);
   if (target) target.style.display = "block";
+  document.body.classList.toggle("student-dashboard-active", name === "dashboard");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function showMessage(id, text, kind = "error") {
@@ -54,6 +55,15 @@ function applyStudentStatusTheme(status) {
   if (badge) badge.textContent = statusText(theme);
   if ($("stat-status")) $("stat-status").textContent = statusText(theme);
 }
+function updateApplicationProgress(application, receipt, request) {
+  const states = [Boolean(application?.id),Boolean(receipt),Boolean(application?.status === "under_review" || receipt?.status === "pending" || receipt?.status === "verified"),request?.status === "paid"];
+  const current = states.lastIndexOf(true);
+  document.querySelectorAll("#dashboard-view [data-progress-step]").forEach(node => {
+    const n = Number(node.dataset.progressStep) - 1;
+    node.classList.toggle("is-complete", states[n] && n < current);
+    node.classList.toggle("is-current", states[n] && n === current);
+  });
+}
 
 
 async function saveProfile(user, fullName) {
@@ -66,16 +76,37 @@ async function saveProfile(user, fullName) {
   if (error) console.warn("Profile save warning:", error.message);
 }
 
+function mountAdminDashboard() {
+  if ($("admin-view")) return;
+  const template = $("admin-dashboard-template");
+  if (!template) throw new Error("Admin dashboard template is unavailable.");
+  $("main-content").appendChild(template.content.cloneNode(true));
+  bindAdminControls();
+}
+function bindAdminControls() {
+  const view = $("admin-view");
+  if (!view || view.dataset.bound === "yes") return;
+  view.dataset.bound = "yes";
+  $("admin-logout").addEventListener("click", logout);
+  $("admin-refresh").addEventListener("click", loadAdminDashboard);
+  view.querySelectorAll(".bulk-status-btn").forEach(button => button.addEventListener("click", () => bulkUpdateApplications(button.dataset.status)));
+}
 async function routeSignedInUser() {
-  if (!currentUser) { showView("home"); return; }
+  if (!currentUser) { $("admin-view")?.remove(); showView("home"); return; }
   const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", currentUser.id).maybeSingle();
-  if (error) console.warn("Role lookup failed:", error.message);
-  const role = data?.role || "student";
-  if (role === "admin") {
+  if (error) {
+    console.warn("Role lookup failed:", error.message);
+    $("admin-view")?.remove(); showView("login");
+    showMessage("login-msg", "We could not verify your account permissions. Please sign in again or contact support.");
+    return;
+  }
+  if (data?.role === "admin") {
+    mountAdminDashboard();
     $("admin-account-email").textContent = currentUser.email || "";
     showView("admin");
     await loadAdminDashboard();
   } else {
+    $("admin-view")?.remove();
     openStudentDashboard();
   }
 }
@@ -396,6 +427,7 @@ async function loadReceiptWorkflow(application) {
   const eligible = status === "verified" && enabled;
   const { data: request, error: requestError } = await supabase.from("withdrawal_requests")
     .select("*").eq("application_id", application.id).maybeSingle();
+  updateApplicationProgress(application, receipt, request);
   if (requestError) showMessage("receipt-msg", "Could not load withdrawal request: " + requestError.message);
   if (request) {
     requestButton.disabled = true;
@@ -575,6 +607,7 @@ async function handleApplication(event) {
   button.disabled = true; button.textContent = "Saving applicant information…";
   try {
     let applicationId = existingApplicationId;
+    let newlyCreatedApplication = false;
     if (!applicationId) {
       const { data: existing, error: checkError } = await supabase
         .from("loan_applications").select("id").eq("user_id", currentUser.id).limit(1);
@@ -597,6 +630,7 @@ async function handleApplication(event) {
         .from("loan_applications").insert(payload).select("id").single();
       if (applicationError) throw applicationError;
       applicationId = created.id;
+      newlyCreatedApplication = true;
     }
 
     const { error: payoutError } = await supabase.from("student_payout_details").upsert({
@@ -611,8 +645,14 @@ async function handleApplication(event) {
 
     await saveProfile(currentUser, fullName);
     $("application-form").dataset.existingApplicationId = applicationId;
-    await loadApplication();
-    showMessage("dashboard-msg", "Your applicant information has been recorded successfully. Your existing application reference has been retained.", "success");
+    if (newlyCreatedApplication) {
+      const { data: record } = await supabase.from("loan_applications").select("tracking_id").eq("id", applicationId).maybeSingle();
+      $("confirmation-tracking-id").textContent = record?.tracking_id || "Reference will appear in your dashboard";
+      showView("confirmation");
+    } else {
+      await loadApplication();
+      showMessage("dashboard-msg", "Your applicant information has been updated successfully. Your existing application reference and status have been retained.", "success");
+    }
   } catch (err) {
     console.error("Applicant details submission failed:", err);
     showMessage(messageId, "We could not save your information. Please check your details and try again. " + (err.message || ""));
@@ -624,7 +664,7 @@ async function handleApplication(event) {
 
 async function logout() {
   await supabase.auth.signOut();
-  currentUser = null; setNavigation(); showView("home");
+  currentUser = null; $("admin-view")?.remove(); setNavigation(); showView("home");
 }
 
 function updateDeadlineCountdown() {
@@ -647,7 +687,7 @@ function updateDeadlineCountdown() {
 }
 
 function init() {
-  $("year").textContent = new Date().getFullYear();
+  $("year").textContent = "2026";
   $("app-state").insertAdjacentHTML("beforeend", STATES.map(s => `<option value="${s}">${s}</option>`).join(""));
   updateDeadlineCountdown();
   setInterval(updateDeadlineCountdown, 60000);
@@ -662,11 +702,6 @@ function init() {
   $("brand-home").addEventListener("click", e => { e.preventDefault(); currentUser ? openDashboard() : showView("home"); });
   $("nav-logout").addEventListener("click", logout);
   if ($("dash-logout")) $("dash-logout").addEventListener("click", logout);
-  $("admin-logout").addEventListener("click", logout);
-  $("admin-refresh").addEventListener("click", loadAdminDashboard);
-  document.querySelectorAll(".bulk-status-btn").forEach(button => {
-    button.addEventListener("click", () => bulkUpdateApplications(button.dataset.status));
-  });
   $("menu-overview").addEventListener("click", () => setDashboardTab("overview"));
   $("menu-application").addEventListener("click", () => setDashboardTab("application"));
   $("menu-settings").addEventListener("click", () => setDashboardTab("settings"));
@@ -674,8 +709,11 @@ function init() {
   $("tracking-copy").addEventListener("click", async () => {
     const value = $("stat-tracking").textContent.trim();
     if (!value || value === "—" || value === "Not available yet") return;
-    try { await navigator.clipboard.writeText(value); $("tracking-copy").textContent = "Copied"; setTimeout(() => $("tracking-copy").textContent = "Copy", 1500); }
-    catch { showMessage("dashboard-msg", "Could not copy automatically. Please select the tracking ID and copy it."); }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+      else { const field=document.createElement("textarea"); field.value=value; document.body.appendChild(field); field.select(); document.execCommand("copy"); field.remove(); }
+      $("tracking-copy").textContent="Copied"; setTimeout(()=>$("tracking-copy").textContent="Copy",1500);
+    } catch { showMessage("dashboard-msg", "Copy was unavailable. Please select the tracking ID and copy it."); }
   });
   $("login-form").addEventListener("submit", handleLogin);
   $("register-form").addEventListener("submit", handleRegister);
@@ -683,6 +721,9 @@ function init() {
   $("password-form").addEventListener("submit", handlePasswordChange);
   if ($("upload-receipt-btn")) $("upload-receipt-btn").addEventListener("click", handleReceiptUpload);
   if ($("request-withdrawal-btn")) $("request-withdrawal-btn").addEventListener("click", requestStudentWithdrawal);
+  $("confirmation-dashboard-btn").addEventListener("click", openStudentDashboard);
+  $("privacy-link").addEventListener("click", e => { e.preventDefault(); showView("privacy"); });
+  $("privacy-back-home").addEventListener("click", () => showView("home"));
 
   if (!window.supabase?.createClient) {
     showMessage("login-msg", "Supabase could not load. Check your internet connection and refresh the page."); return;
