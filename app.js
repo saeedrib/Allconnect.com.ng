@@ -278,6 +278,8 @@ async function showStudentDetailsForm(application = null) {
   $("app-nin").value = "";
   $("app-data-consent").checked = false;
   const existing = Boolean(application?.id);
+  ["app-full-name","app-institution","app-student-id","app-course"].forEach(id => { $(id).readOnly = existing; });
+  $("app-state").disabled = existing;
   $("application-form").dataset.existingApplicationId = application?.id || "";
   $("details-page-heading").textContent = existing ? "Update your applicant details" : "Complete your applicant record";
   $("details-page-copy").textContent = existing
