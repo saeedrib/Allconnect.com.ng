@@ -173,7 +173,7 @@ async function loadApplication() {
     showView("student-details");
     $("stat-application").textContent = "Not submitted";
     $("stat-status").textContent = "—";
-    $("stat-status").closest(".stat-card").classList.remove("status-pending","status-under-review","status-approved","status-rejected");
+    $("stat-status").closest(".stat-card")?.classList.remove("status-pending","status-under-review","status-approved","status-rejected");
     $("status-badge").classList.remove("status-pending","status-under-review","status-approved","status-rejected");
     $("application-status-panel").classList.remove("status-pending","status-under-review","status-approved","status-rejected");
     $("stat-tracking").textContent = "—";
