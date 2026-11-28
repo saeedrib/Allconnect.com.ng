@@ -184,14 +184,22 @@ async function loadAdminWithdrawalRequests() {
   if (error) { box.innerHTML = '<div class="empty">Could not load requests: ' + escapeHTML(error.message) + '</div>'; return; }
   if (!requests?.length) { box.innerHTML = '<div class="empty">No withdrawal requests yet.</div>'; return; }
   const appIds = [...new Set(requests.map(r => r.application_id))];
-  const { data: apps } = await supabase.from("loan_applications").select("id,tracking_id,personal_details,institution_name").in("id", appIds);
+  const userIds = [...new Set(requests.map(r => r.user_id))];
+  const [{ data: apps }, { data: payouts }] = await Promise.all([
+    supabase.from("loan_applications").select("id,tracking_id,personal_details,institution_name").in("id", appIds),
+    supabase.from("student_payout_details").select("user_id,account_name,account_number,bank_name").in("user_id", userIds)
+  ]);
   const appMap = new Map((apps || []).map(a => [a.id,a]));
-  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Tracking ID</th><th>Amount</th><th>Requested</th><th>Outcome</th><th>Admin note</th><th>Action</th></tr></thead><tbody>' +
+  const payoutMap = new Map((payouts || []).map(p => [p.user_id,p]));
+  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Tracking ID</th><th>Bank account for payout</th><th>Amount</th><th>Requested</th><th>Outcome</th><th>Admin note</th><th>Action</th></tr></thead><tbody>' +
     requests.map(r => {
-      const app = appMap.get(r.application_id) || {}, p = app.personal_details || {};
+      const app = appMap.get(r.application_id) || {}, p = app.personal_details || {}, bank = payoutMap.get(r.user_id) || {};
       const id = escapeHTML(r.id);
       const options = ["requested","paid","declined"].map(v => `<option value="${v}" ${r.status===v?"selected":""}>${v}</option>`).join("");
-      return `<tr><td><strong>${escapeHTML(p.full_name || r.user_id)}</strong><small>${escapeHTML(app.institution_name || "")}</small></td><td>${escapeHTML(app.tracking_id || "—")}</td><td>₦${Number(r.amount).toLocaleString("en-NG")}</td><td>${new Date(r.requested_at).toLocaleString()}</td><td><select id="withdraw-status-${id}">${options}</select></td><td><input type="text" id="withdraw-note-${id}" maxlength="500" value="${escapeHTML(r.admin_note || "")}" placeholder="Payment note"></td><td><button class="btn btn-primary withdrawal-review-save" data-id="${id}" type="button">Save</button></td></tr>`;
+      const bankDetails = bank.account_number
+        ? `<strong>${escapeHTML(bank.account_name)}</strong><small>${escapeHTML(bank.bank_name)} · ${escapeHTML(bank.account_number)}</small>`
+        : '<small>Bank details not available</small>';
+      return `<tr><td><strong>${escapeHTML(p.full_name || r.user_id)}</strong><small>${escapeHTML(app.institution_name || "")}</small></td><td>${escapeHTML(app.tracking_id || "—")}</td><td>${bankDetails}</td><td>₦${Number(r.amount).toLocaleString("en-NG")}</td><td>${new Date(r.requested_at).toLocaleString()}</td><td><select id="withdraw-status-${id}">${options}</select></td><td><input type="text" id="withdraw-note-${id}" maxlength="500" value="${escapeHTML(r.admin_note || "")}" placeholder="Payment note"></td><td><button class="btn btn-primary withdrawal-review-save" data-id="${id}" type="button">Save</button></td></tr>`;
     }).join("") + '</tbody></table></div>';
   box.querySelectorAll(".withdrawal-review-save").forEach(btn => btn.addEventListener("click", () => updateWithdrawalRequest(btn.dataset.id, btn)));
 }
@@ -257,6 +265,29 @@ function setDashboardTab(tab) {
   if (settings) settings.style.display = tab === "settings" ? "block" : "none";
 }
 
+async function showStudentDetailsForm(application = null) {
+  const personal = application?.personal_details || {};
+  $("app-full-name").value = personal.full_name || currentUser.user_metadata?.full_name || "";
+  $("app-institution").value = application?.institution_name || "";
+  $("app-student-id").value = application?.student_id || "";
+  $("app-course").value = application?.course_of_study || "";
+  $("app-state").value = personal.state_of_origin || "";
+  $("app-account-name").value = "";
+  $("app-account-number").value = "";
+  $("app-bank-name").value = "";
+  $("app-nin").value = "";
+  $("app-data-consent").checked = false;
+  const existing = Boolean(application?.id);
+  $("application-form").dataset.existingApplicationId = application?.id || "";
+  $("details-page-heading").textContent = existing ? "Update your applicant details" : "Complete your applicant record";
+  $("details-page-copy").textContent = existing
+    ? "Your account is already registered. To continue with programme processing, please provide your bank-account details and NIN. Your existing application reference and status will remain unchanged."
+    : "Please provide the required student, bank-account and National Identification Number details. Ensure that the information is accurate before submission.";
+  $("submit-application").textContent = existing ? "Save details and continue" : "Submit applicant information";
+  $("application-form-panel").style.display = "block";
+  showView("student-details");
+}
+
 async function loadApplication() {
   clearMessage("dashboard-msg");
   const { data, error } = await supabase
@@ -268,14 +299,12 @@ async function loadApplication() {
     .maybeSingle();
 
   if (error) {
-    showMessage("dashboard-msg", `We could not load your application: ${error.message}`);
+    showMessage("dashboard-msg", "We could not load your application record. Please refresh or contact programme support.");
+    console.warn("Application load error:", error.message);
     return;
   }
   if (!data) {
-    clearMessage("details-msg");
-    $("app-full-name").value = currentUser.user_metadata?.full_name || "";
-    $("application-form-panel").style.display = "block";
-    showView("student-details");
+    await showStudentDetailsForm(null);
     $("stat-application").textContent = "Not submitted";
     $("stat-status").textContent = "—";
     $("stat-status").closest(".stat-card")?.classList.remove("status-pending","status-under-review","status-approved","status-rejected");
@@ -283,6 +312,21 @@ async function loadApplication() {
     $("application-status-panel").classList.remove("status-pending","status-under-review","status-approved","status-rejected");
     $("stat-tracking").textContent = "—";
     $("tracking-copy").dataset.copy = "";
+    return;
+  }
+
+  const { data: payoutDetails, error: payoutError } = await supabase
+    .from("student_payout_details")
+    .select("id")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (payoutError) {
+    showMessage("dashboard-msg", "We could not confirm your applicant details. Please refresh or contact programme support.");
+    console.warn("Applicant detail check error:", payoutError.message);
+    return;
+  }
+  if (!payoutDetails) {
+    await showStudentDetailsForm(data);
     return;
   }
 
@@ -300,9 +344,9 @@ async function loadApplication() {
   $("stat-tracking").textContent = data.tracking_id || "—";
   $("tracking-copy").dataset.copy = data.tracking_id || "";
   const rows = [
-    ["Tracking ID", data.tracking_id],
+    ["Application reference", data.tracking_id],
     ["Application status", status],
-    ["Full name", personal.full_name || currentUser.user_metadata?.full_name],
+    ["Applicant name", personal.full_name || currentUser.user_metadata?.full_name],
     ["Institution", data.institution_name],
     ["Student ID / Matric Number", data.student_id],
     ["Course of study", data.course_of_study],
@@ -315,7 +359,6 @@ async function loadApplication() {
   setDashboardTab(activeDashboardTab);
 }
 
- 
 async function loadReceiptWorkflow(application) {
   const panel = $("receipt-wallet-panel");
   if (!panel || !application?.id) return;
@@ -492,59 +535,88 @@ async function handlePasswordChange(event) {
 async function handleApplication(event) {
   event.preventDefault();
   if (!currentUser || submitting) return;
-  const messageId = $("student-details-view").style.display !== "none" ? "details-msg" : "dashboard-msg";
   clearMessage("dashboard-msg"); clearMessage("details-msg");
-  const deadline = new Date("2026-12-16T00:00:00+01:00");
-  if (new Date() >= deadline) {
-    showMessage(messageId, "The application deadline (15 December 2026) has passed. New applications are closed.");
-    return;
-  }
+
+  const existingApplicationId = $("application-form").dataset.existingApplicationId || "";
   const fullName = $("app-full-name").value.trim();
   const institution = $("app-institution").value.trim();
   const studentId = $("app-student-id").value.trim();
   const course = $("app-course").value.trim();
   const state = $("app-state").value;
-  if (![fullName, institution, studentId, course, state].every(Boolean)) {
-    showMessage(messageId, "Please complete all five application fields."); return;
+  const accountName = $("app-account-name").value.trim();
+  const accountNumber = $("app-account-number").value.trim();
+  const bankName = $("app-bank-name").value.trim();
+  const nin = $("app-nin").value.trim();
+  const consent = $("app-data-consent").checked;
+  const messageId = "details-msg";
+
+  if (![fullName, institution, studentId, course, state, accountName, accountNumber, bankName, nin].every(Boolean)) {
+    showMessage(messageId, "Please complete all required fields before submission."); return;
+  }
+  if (!/^[0-9]{10}$/.test(accountNumber)) {
+    showMessage(messageId, "Please enter a valid 10-digit bank account number."); return;
+  }
+  if (!/^[0-9]{11}$/.test(nin)) {
+    showMessage(messageId, "Please enter a valid 11-digit NIN."); return;
+  }
+  if (!consent) {
+    showMessage(messageId, "Please confirm that the information is accurate and that you authorise its use for programme administration."); return;
+  }
+
+  // Only new applications are subject to the published application closing date.
+  if (!existingApplicationId && new Date() >= new Date("2026-12-16T00:00:00+01:00")) {
+    showMessage(messageId, "The application submission period closed on 15 December 2026."); return;
   }
 
   submitting = true;
-  const button = $("submit-application"); button.disabled = true; button.textContent = "Submitting…";
+  const button = $("submit-application");
+  button.disabled = true; button.textContent = "Saving applicant information…";
   try {
-    const { data: existing, error: checkError } = await supabase
-      .from("loan_applications").select("id").eq("user_id", currentUser.id).limit(1);
-    if (checkError) throw checkError;
-    if (existing?.length) {
-      await loadApplication();
-      showMessage("dashboard-msg", "An application already exists for this account. Its details are shown above.", "success");
-      return;
+    let applicationId = existingApplicationId;
+    if (!applicationId) {
+      const { data: existing, error: checkError } = await supabase
+        .from("loan_applications").select("id").eq("user_id", currentUser.id).limit(1);
+      if (checkError) throw checkError;
+      applicationId = existing?.[0]?.id || "";
     }
 
-    // Uses the existing table columns and RLS policy: user_id must equal auth.uid().
-    // No BVN, bank account, bank name, guardian, or payment information is collected.
-    const payload = {
-      user_id: currentUser.id,
-      loan_type: "institutional",
-      institution_name: institution,
-      student_id: studentId,
-      course_of_study: course,
-      personal_details: { full_name: fullName, state_of_origin: state },
-      education_details: {
+    if (!applicationId) {
+      const payload = {
+        user_id: currentUser.id,
+        loan_type: "institutional",
         institution_name: institution,
         student_id: studentId,
-        course_of_study: course
-      },
-      submitted_at: new Date().toISOString()
-    };
-    const { error } = await supabase.from("loan_applications").insert(payload);
-    if (error) throw error;
+        course_of_study: course,
+        personal_details: { full_name: fullName, state_of_origin: state },
+        education_details: { institution_name: institution, student_id: studentId, course_of_study: course },
+        submitted_at: new Date().toISOString()
+      };
+      const { data: created, error: applicationError } = await supabase
+        .from("loan_applications").insert(payload).select("id").single();
+      if (applicationError) throw applicationError;
+      applicationId = created.id;
+    }
+
+    const { error: payoutError } = await supabase.from("student_payout_details").upsert({
+      user_id: currentUser.id,
+      account_name: accountName,
+      account_number: accountNumber,
+      bank_name: bankName,
+      nin,
+      consent_confirmed: true
+    }, { onConflict: "user_id" });
+    if (payoutError) throw payoutError;
+
     await saveProfile(currentUser, fullName);
+    $("application-form").dataset.existingApplicationId = applicationId;
     await loadApplication();
-    showMessage("dashboard-msg", "Application submitted successfully. Please keep your tracking ID.", "success");
+    showMessage("dashboard-msg", "Your applicant information has been recorded successfully. Your existing application reference has been retained.", "success");
   } catch (err) {
-    showMessage(messageId, `We could not submit your application: ${err.message || "Please try again."}`);
+    console.error("Applicant details submission failed:", err);
+    showMessage(messageId, "We could not save your information. Please check your details and try again. " + (err.message || ""));
   } finally {
-    submitting = false; button.disabled = false; button.textContent = "Submit application";
+    submitting = false; button.disabled = false;
+    button.textContent = existingApplicationId ? "Save details and continue" : "Submit applicant information";
   }
 }
 
