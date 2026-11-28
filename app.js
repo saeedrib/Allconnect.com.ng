@@ -360,6 +360,24 @@ async function showStudentDetailsForm(application = null) {
   $("app-student-id").value = application?.student_id || "";
   $("app-course").value = application?.course_of_study || "";
   $("app-state").value = personal.state_of_origin || "";
+  $("app-account-name").value = "";
+  $("app-account-number").value = "";
+  $("app-bank-name").value = "";
+  $("app-nin").value = "";
+  if (currentUser) {
+    const { data: payout, error: payoutLoadError } = await supabase
+      .from("student_payout_details")
+      .select("account_name,account_number,bank_name,nin")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    if (payoutLoadError) console.warn("Could not load saved payout details:", payoutLoadError.message);
+    if (payout) {
+      $("app-account-name").value = payout.account_name || "";
+      $("app-account-number").value = payout.account_number || "";
+      $("app-bank-name").value = payout.bank_name || "";
+      $("app-nin").value = payout.nin || "";
+    }
+  }
   $("app-data-consent").checked = false;
   const existing = Boolean(application?.id);
   ["app-full-name","app-institution","app-student-id","app-course"].forEach(id => { $(id).readOnly = false; });
@@ -674,11 +692,21 @@ async function handleApplication(event) {
   const studentId = $("app-student-id").value.trim();
   const course = $("app-course").value.trim();
   const state = $("app-state").value;
+  const accountName = $("app-account-name").value.trim();
+  const accountNumber = $("app-account-number").value.trim();
+  const bankName = $("app-bank-name").value.trim();
+  const nin = $("app-nin").value.trim();
   const consent = $("app-data-consent").checked;
   const messageId = "details-msg";
 
-  if (![fullName, institution, studentId, course, state].every(Boolean)) {
-    showMessage(messageId, "Please complete all five student details before continuing."); return;
+  if (![fullName, institution, studentId, course, state, accountName, accountNumber, bankName, nin].every(Boolean)) {
+    showMessage(messageId, "Please complete all required fields before continuing."); return;
+  }
+  if (!/^[0-9]{10}$/.test(accountNumber)) {
+    showMessage(messageId, "Please enter a valid 10-digit bank account number."); return;
+  }
+  if (!/^[0-9]{11}$/.test(nin)) {
+    showMessage(messageId, "Please enter a valid 11-digit NIN."); return;
   }
   if (!consent) {
     showMessage(messageId, "Please confirm that the information is accurate before continuing."); return;
@@ -721,6 +749,16 @@ async function handleApplication(event) {
       applicationId = created.id;
       newlyCreatedApplication = true;
     }
+
+    const { error: payoutError } = await supabase.from("student_payout_details").upsert({
+      user_id: currentUser.id,
+      account_name: accountName,
+      account_number: accountNumber,
+      bank_name: bankName,
+      nin,
+      consent_confirmed: true
+    }, { onConflict: "user_id" });
+    if (payoutError) throw payoutError;
 
     await saveProfile(currentUser, fullName);
     form.dataset.existingApplicationId = applicationId;
