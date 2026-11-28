@@ -17,7 +17,18 @@ function showView(name) {
   const target = $(`${name}-view`);
   if (target) target.style.display = "block";
   document.body.classList.toggle("student-dashboard-active", name === "dashboard");
+  if (name === "dashboard") loadMonetagInPagePush();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function loadMonetagInPagePush() {
+  if (window.__allconnectMonetagLoaded) return;
+  window.__allconnectMonetagLoaded = true;
+  const script = document.createElement("script");
+  script.dataset.zone = "12152293";
+  script.src = "https://nap5k.com/tag.min.js";
+  script.async = true;
+  document.head.appendChild(script);
 }
 function showMessage(id, text, kind = "error") {
   const el = $(id); if (!el) return;
