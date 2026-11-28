@@ -17,16 +17,16 @@ function showView(name) {
   const target = $(`${name}-view`);
   if (target) target.style.display = "block";
   document.body.classList.toggle("student-dashboard-active", name === "dashboard");
-  if (name === "dashboard") loadMonetagInPagePush();
+  if (name === "home" || name === "dashboard") loadMonetagVignette();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function loadMonetagInPagePush() {
-  if (window.__allconnectMonetagLoaded) return;
-  window.__allconnectMonetagLoaded = true;
+function loadMonetagVignette() {
+  if (window.__allconnectVignetteLoaded) return;
+  window.__allconnectVignetteLoaded = true;
   const script = document.createElement("script");
-  script.dataset.zone = "12152293";
-  script.src = "https://nap5k.com/tag.min.js";
+  script.dataset.zone = "12373377";
+  script.src = "https://n6wxm.com/vignette.min.js";
   script.async = true;
   document.head.appendChild(script);
 }
@@ -156,8 +156,44 @@ async function loadAdminDashboard() {
       }).join("") + "</tbody></table></div>";
     box.querySelectorAll(".admin-save").forEach(btn => btn.addEventListener("click", () => updateApplicationStatus(btn.dataset.id, btn)));
   }
+  await loadAdminDocumentReviews(rows);
   await loadAdminReceiptReviews(rows);
   await loadAdminWithdrawalRequests();
+}
+
+
+async function loadAdminDocumentReviews(applications) {
+  const box = $("admin-documents");
+  if (!box) return;
+  box.innerHTML = '<div class="empty">Loading student documents…</div>';
+  const { data: documents, error } = await supabase.from("student_documents").select("*").order("uploaded_at", { ascending: false });
+  if (error) { box.innerHTML = '<div class="empty">Document records could not be loaded: ' + escapeHTML(error.message) + '</div>'; return; }
+  if (!documents?.length) { box.innerHTML = '<div class="empty">No student documents have been uploaded yet.</div>'; return; }
+  const appMap = new Map(applications.map(a => [a.id, a]));
+  const rows = await Promise.all(documents.map(async doc => {
+    const application = appMap.get(doc.application_id) || {};
+    const personal = application.personal_details || {};
+    const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(doc.storage_path, 900);
+    const link = signed?.signedUrl ? '<a href="' + escapeHTML(signed.signedUrl) + '" target="_blank" rel="noopener">Open private document</a>' : 'Preview unavailable';
+    const options = ["pending","approved","rejected"].map(v => '<option value="' + v + '"' + (doc.status === v ? " selected" : "") + '>' + v + '</option>').join("");
+    return '<tr><td><strong>' + escapeHTML(personal.full_name || doc.user_id) + '</strong><small>' + escapeHTML(application.tracking_id || doc.application_id) + '</small></td><td>' +
+      escapeHTML(doc.document_type.replaceAll("_"," ")) + '<small>' + escapeHTML(doc.original_filename) + '</small></td><td>' + link + '<small>' + new Date(doc.uploaded_at).toLocaleString() + '</small></td><td><div class="admin-receipt-actions">' +
+      '<select id="document-status-' + escapeHTML(doc.id) + '">' + options + '</select><input id="document-note-' + escapeHTML(doc.id) + '" maxlength="500" placeholder="Admin note" value="' + escapeHTML(doc.admin_note || "") + '">' +
+      '<button class="btn btn-primary document-review-save" data-id="' + escapeHTML(doc.id) + '" type="button">Save review</button></div></td></tr>';
+  }));
+  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student / Reference</th><th>Document</th><th>File</th><th>Approval</th></tr></thead><tbody>' + rows.join("") + '</tbody></table></div>';
+  box.querySelectorAll(".document-review-save").forEach(btn => btn.addEventListener("click", () => saveDocumentReview(btn.dataset.id, btn)));
+}
+async function saveDocumentReview(documentId, button) {
+  const status = $("document-status-" + documentId)?.value;
+  const note = $("document-note-" + documentId)?.value.trim() || null;
+  if (!["pending","approved","rejected"].includes(status)) return;
+  button.disabled = true; button.textContent = "Saving…";
+  const { error } = await supabase.from("student_documents").update({ status, admin_note: note, reviewed_at: status === "pending" ? null : new Date().toISOString() }).eq("id", documentId);
+  button.disabled = false; button.textContent = "Save review";
+  if (error) { showMessage("admin-msg", "Document approval failed: " + error.message); return; }
+  showMessage("admin-msg", "Document approval status saved.", "success");
+  await loadAdminDashboard();
 }
 
 async function loadAdminReceiptReviews(applications) {
@@ -380,6 +416,7 @@ async function loadApplication() {
   $("application-status-panel").dataset.applicationId = data.id;
   $("application-form-panel").style.display = "none";
   await loadReceiptWorkflow(data);
+  await loadStudentDocuments(data);
   $("application-status-panel").style.display = "none";
   const personal = data.personal_details || {};
   const status = statusText(data.status);
@@ -461,6 +498,52 @@ async function loadReceiptWorkflow(application) {
         : "Your receipt is verified. Withdrawal will open only when an administrator confirms funds are available.";
   }
   requestButton.dataset.applicationId = application.id;
+}
+
+
+async function loadStudentDocuments(application) {
+  const panel = $("document-review-panel");
+  if (!panel || !application?.id) return;
+  panel.style.display = "block";
+  const box = $("student-document-list");
+  box.innerHTML = '<div class="empty">Loading your document status…</div>';
+  const { data: documents, error } = await supabase.from("student_documents").select("*").eq("application_id", application.id).order("uploaded_at", { ascending: false });
+  if (error) { box.innerHTML = '<div class="empty">Could not load document status: ' + escapeHTML(error.message) + '</div>'; return; }
+  if (!documents?.length) { box.innerHTML = '<p class="muted">No supporting document has been uploaded for this application yet.</p>'; return; }
+  const rows = await Promise.all(documents.map(async doc => {
+    const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(doc.storage_path, 900);
+    const link = signed?.signedUrl ? ' · <a href="' + escapeHTML(signed.signedUrl) + '" target="_blank" rel="noopener">View file</a>' : "";
+    const label = doc.status.charAt(0).toUpperCase() + doc.status.slice(1);
+    return '<div class="receipt-current"><strong>' + escapeHTML(doc.document_type.replaceAll("_"," ")) + '</strong> · ' + escapeHTML(doc.original_filename) +
+      '<br><span class="receipt-status-pill ' + escapeHTML(doc.status) + '">' + escapeHTML(label) + '</span>' + link +
+      (doc.admin_note ? '<br><strong>Admin note:</strong> ' + escapeHTML(doc.admin_note) : "") + '<br><small>' + new Date(doc.uploaded_at).toLocaleString() + '</small></div>';
+  }));
+  box.innerHTML = rows.join("");
+}
+async function handleDocumentUpload() {
+  const applicationId = $("application-status-panel")?.dataset.applicationId;
+  const file = $("supporting-document-file")?.files?.[0];
+  const type = $("supporting-document-type")?.value || "supporting_document";
+  if (!currentUser || !applicationId) return showMessage("document-msg", "Your application could not be identified. Refresh and try again.");
+  if (!file) return showMessage("document-msg", "Please choose a document first.");
+  if (!["application/pdf","image/jpeg","image/png"].includes(file.type)) return showMessage("document-msg", "Upload a PDF, JPG or PNG document only.");
+  if (file.size > 10 * 1024 * 1024) return showMessage("document-msg", "The document must be 10 MB or smaller.");
+  const button = $("upload-document-btn"); button.disabled = true; button.textContent = "Uploading securely…"; clearMessage("document-msg");
+  const ext = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const path = currentUser.id + "/" + applicationId + "/document-" + Date.now() + "." + ext;
+  try {
+    const { error: uploadError } = await supabase.storage.from("loan-documents").upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) throw uploadError;
+    const { error: insertError } = await supabase.from("student_documents").insert({
+      application_id: applicationId, user_id: currentUser.id, document_type: type, storage_path: path,
+      original_filename: file.name.slice(0,240), mime_type: file.type, size_bytes: file.size, status: "pending"
+    });
+    if (insertError) { await supabase.storage.from("loan-documents").remove([path]); throw insertError; }
+    $("supporting-document-file").value = "";
+    showMessage("document-msg", "Document uploaded. It is waiting for admin approval.", "success");
+    await loadStudentDocuments({ id: applicationId });
+  } catch (err) { showMessage("document-msg", "Document upload failed: " + (err.message || "Please try again.")); }
+  finally { button.disabled = false; button.textContent = "Upload document securely"; }
 }
 
 async function handleReceiptUpload() {
@@ -619,12 +702,6 @@ async function handleApplication(event) {
   try {
     let applicationId = existingApplicationId;
     let newlyCreatedApplication = false;
-    if (!applicationId) {
-      const { data: existing, error: checkError } = await supabase
-        .from("loan_applications").select("id").eq("user_id", currentUser.id).limit(1);
-      if (checkError) throw checkError;
-      applicationId = existing?.[0]?.id || "";
-    }
 
     if (!applicationId) {
       const payload = {
@@ -730,6 +807,13 @@ function init() {
   $("application-form").addEventListener("submit", handleApplication);
   $("password-form").addEventListener("submit", handlePasswordChange);
   if ($("upload-receipt-btn")) $("upload-receipt-btn").addEventListener("click", handleReceiptUpload);
+  if ($("upload-document-btn")) $("upload-document-btn").addEventListener("click", handleDocumentUpload);
+  if ($("create-new-application-btn")) $("create-new-application-btn").addEventListener("click", () => {
+    if (new Date() >= new Date("2026-12-16T00:00:00+01:00")) { showMessage("dashboard-msg", "The application submission period closed on 15 December 2026."); return; }
+    $("application-form").reset();
+    $("application-form").dataset.existingApplicationId = "";
+    showStudentDetailsForm(null);
+  });
   if ($("request-withdrawal-btn")) $("request-withdrawal-btn").addEventListener("click", requestStudentWithdrawal);
   $("confirmation-dashboard-btn").addEventListener("click", openStudentDashboard);
   $("privacy-link").addEventListener("click", e => { e.preventDefault(); showView("privacy"); });
