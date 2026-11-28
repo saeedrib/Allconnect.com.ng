@@ -17,7 +17,7 @@ function showView(name) {
   const target = $(`${name}-view`);
   if (target) target.style.display = "block";
   document.body.classList.toggle("student-dashboard-active", name === "dashboard");
-  if (name === "home" || name === "dashboard") loadMonetagInPage();
+  if (name === "home" || name === "dashboard") { loadMonetagInPage(); loadMonetagVignette(); }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -29,6 +29,15 @@ function loadMonetagInPage() {
   script.src = "https://nap5k.com/tag.min.js";
   script.async = true;
   (document.body || document.documentElement).appendChild(script);
+}
+function loadMonetagVignette() {
+  if (window.__allconnectVignetteLoaded) return;
+  window.__allconnectVignetteLoaded = true;
+  const script = document.createElement("script");
+  script.dataset.zone = "12373377";
+  script.src = "https://n6wxm.com/vignette.min.js";
+  script.async = true;
+  (document.head || document.documentElement).appendChild(script);
 }
 function showMessage(id, text, kind = "error") {
   const el = $(id); if (!el) return;
