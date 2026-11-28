@@ -687,7 +687,6 @@ function updateDeadlineCountdown() {
 }
 
 function init() {
-  $("year").textContent = "2026";
   $("app-state").insertAdjacentHTML("beforeend", STATES.map(s => `<option value="${s}">${s}</option>`).join(""));
   updateDeadlineCountdown();
   setInterval(updateDeadlineCountdown, 60000);
