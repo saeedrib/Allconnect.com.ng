@@ -769,16 +769,13 @@ async function handleApplication(event) {
     form.dataset.existingApplicationId = applicationId;
     currentApplicationRecord = { ...(currentApplicationRecord || {}), ...details, id: applicationId, user_id: currentUser.id };
 
-    if (newlyCreatedApplication) {
-      const { data: record, error: trackingError } = await supabase
-        .from("loan_applications").select("tracking_id").eq("id", applicationId).maybeSingle();
-      if (trackingError) console.warn("Tracking ID lookup warning:", trackingError.message);
-      $("confirmation-tracking-id").textContent = record?.tracking_id || "Your reference will appear in your dashboard";
-      showView("confirmation");
-    } else {
-      await loadApplication();
-      showMessage("dashboard-msg", "Your details have been saved. Your existing tracking reference and application status have been kept.", "success");
-    }
+    // Once both the application and payout details are saved, close the form
+    // and take every student directly to their dashboard.
+    await loadApplication();
+    showView("dashboard");
+    showMessage("dashboard-msg", newlyCreatedApplication
+      ? "Your application has been submitted successfully. Your dashboard is ready."
+      : "Your details have been saved. Your existing tracking reference and application status have been kept.", "success");
   } catch (err) {
     console.error("Applicant details submission failed:", err);
     showMessage(messageId, "We could not save your details. Please check your connection and try again. " + (err.message || ""));
