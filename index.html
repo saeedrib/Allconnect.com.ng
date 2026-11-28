@@ -354,6 +354,56 @@ body{background:#f8fafc;color:#1f2937}
  #dashboard-view .tracking-row strong{font-size:13px}
 }
 
+
+/* AllConnect student details and dashboard upgrade */
+.details-shell{width:min(850px,92%);padding:20px 0 60px}
+.details-ad-slot{margin-bottom:24px}
+.details-intro{padding:24px 4px 22px}
+.details-intro h1{font-size:clamp(29px,5vw,43px);line-height:1.12;letter-spacing:-1.2px;color:#102a43;margin:9px 0}
+.details-intro p{max-width:650px;color:#64748b;font-size:15px;margin:0}
+.details-steps{display:flex;align-items:center;gap:10px;margin-top:24px;color:#718096;font-size:12px;font-weight:750;flex-wrap:wrap}
+.details-steps .step{display:flex;align-items:center;gap:7px}
+.details-steps .step b{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e7edf3;color:#64748b}
+.details-steps .step.active{color:#126b4d}
+.details-steps .step.active b{background:#dff4e8;color:#126b4d}
+.details-steps i{height:1px;width:35px;background:#dbe4ea}
+.details-card{background:#fff;border:1px solid #e2eaf0;border-radius:23px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 48px rgba(16,42,67,.08)}
+.details-card-heading{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.details-icon{width:46px;height:46px;border-radius:15px;background:#e7f5ed;color:#147052;display:grid;place-items:center;font-size:22px;font-weight:900}
+.details-card-heading h2{margin:0;color:#102a43;font-size:21px}
+.details-card-heading p{margin:3px 0 0;color:#718096;font-size:13px}
+.details-progress{height:5px;background:#edf2f5;border-radius:10px;overflow:hidden;margin:0 0 18px}
+.details-progress span{display:block;width:66%;height:100%;border-radius:10px;background:linear-gradient(90deg,#147052,#27a477)}
+#student-details-view #application-form-panel{border:0;box-shadow:none;padding:0;margin:0;background:transparent}
+#student-details-view .form-grid{gap:4px 17px}
+#student-details-view .field{margin:11px 0}
+#student-details-view .field label{font-size:13px;color:#243b53;font-weight:800}
+#student-details-view .field input,#student-details-view .field select{min-height:52px;border:1px solid #d7e1e9;border-radius:13px;background:#f9fbfd;padding:13px 15px;font-size:15px}
+#student-details-view .field input:focus,#student-details-view .field select:focus{background:#fff;border-color:#16805b;box-shadow:0 0 0 4px rgba(22,128,91,.1)}
+#student-details-view #submit-application{width:100%;min-height:52px;border-radius:13px;font-size:15px;margin-top:15px;background:linear-gradient(100deg,#126b4d,#16845e);box-shadow:0 8px 18px rgba(20,112,82,.16)}
+.details-privacy{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#f3f8f5;color:#47705d;font-size:12px}
+.details-help{text-align:center;color:#718096;font-size:13px;margin-top:20px}
+.text-button{border:0;background:transparent;color:#147052;font-weight:800;text-decoration:underline}
+.deadline-countdown-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;margin-bottom:16px;border-radius:19px;background:linear-gradient(115deg,#102a43,#174b63 65%,#176b55);color:#fff;box-shadow:0 12px 28px rgba(16,42,67,.12)}
+.countdown-kicker{font-size:10px;letter-spacing:.13em;font-weight:900;color:#bfe6d3}
+.deadline-countdown-card h2{font-size:20px;color:#fff;margin:5px 0}
+.deadline-countdown-card p{font-size:12px;color:#d4e5e9;margin:0}
+.countdown-units{display:flex;gap:9px}
+.countdown-units div{min-width:58px;text-align:center;padding:10px 8px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff22}
+.countdown-units strong{display:block;font-size:22px;line-height:1.2;color:#fff}
+.countdown-units small{display:block;font-size:10px;color:#d4e5e9;margin-top:4px}
+.allocation-card{padding:22px 24px;margin-bottom:18px;border-radius:19px;background:#fff;border:1px solid #dcebe3;box-shadow:0 9px 26px rgba(15,35,60,.045)}
+.allocation-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.allocation-icon{width:35px;height:35px;border-radius:11px;background:#e5f5eb;color:#147052;display:grid;place-items:center;font-weight:900}
+.allocation-label{font-size:11px;letter-spacing:.08em;font-weight:900;color:#486274}
+.allocation-tag{margin-left:auto;padding:5px 9px;border-radius:30px;background:#eef5f1;color:#47705d;font-size:10px;font-weight:800}
+.allocation-amount{display:block;color:#08764f;font-size:clamp(30px,5vw,39px);font-weight:900;letter-spacing:-1px;margin:11px 0 3px}
+.allocation-card>p{color:#64748b;font-size:13px;margin:0 0 15px}
+.allocation-lock{display:flex;gap:11px;padding:13px;border-radius:13px;background:#fff8e8;border:1px solid #f1e1b8;color:#765a20}
+.allocation-lock>span{font-size:18px}
+.allocation-lock strong{display:block;font-size:12px}
+.allocation-lock small{display:block;font-size:11px;line-height:1.55;margin-top:3px}
+@media(max-width:600px){.details-shell{padding-top:12px}.details-intro{padding-top:15px}.details-steps{gap:6px;font-size:10px}.details-steps i{width:14px}.details-card{border-radius:18px}.deadline-countdown-card{align-items:flex-start;flex-direction:column;padding:19px}.countdown-units{width:100%}.countdown-units div{flex:1;min-width:0}.allocation-card{padding:19px}.allocation-tag{margin-left:0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js"></script>
@@ -399,15 +449,21 @@ body{background:#f8fafc;color:#1f2937}
   <p class="muted">Already registered? <a class="switch" href="#" id="to-login">Log in</a></p>
 </div></div></section>
 
-<section class="view" id="dashboard-view"><div class="container dash-shell">
-  <div class="dash-layout"><div class="student-ad-slot" aria-label="Advertisement"><span>Advertisement</span></div>
-    <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
-    <div class="main-dash">
-      <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
-      <section class="student-welcome"><span class="eyebrow">STUDENT DASHBOARD</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>Here is your application status.</p></section>
-      <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
+
+<section class="view" id="student-details-view">
+  <div class="container details-shell">
+    <div class="student-ad-slot details-ad-slot" aria-label="Advertisement"><span>Advertisement</span></div>
+    <div class="details-intro">
+      <span class="eyebrow">WELCOME TO ALLCONNECT</span>
+      <h1>Let’s complete your student profile.</h1>
+      <p>Just five details are needed to prepare your student support application. Take your time and make sure the information is correct.</p>
+      <div class="details-steps"><span class="step active"><b>1</b> Account created</span><i></i><span class="step active"><b>2</b> Student details</span><i></i><span class="step"><b>3</b> Dashboard</span></div>
+    </div>
+    <div class="details-card">
+      <div class="details-card-heading"><div class="details-icon">✓</div><div><h2>Student information</h2><p>All five fields are required. Your information is kept with your application.</p></div></div>
+      <div class="details-progress"><span></span></div>
       <div class="msg" id="dashboard-msg" role="status"></div>
-      <div class="panel" id="application-form-panel"><div class="panel-head"><div><h2>Student support application</h2><p class="muted">Complete all five fields to submit your application.</p></div></div>
+<div class="panel" id="application-form-panel">
         <form id="application-form"><div class="form-grid">
           <div class="field"><label for="app-full-name">Full Name</label><input id="app-full-name" maxlength="120" required></div>
           <div class="field"><label for="app-institution">Institution Name</label><input id="app-institution" maxlength="180" required></div>
@@ -416,6 +472,30 @@ body{background:#f8fafc;color:#1f2937}
           <div class="field"><label for="app-state">State of Origin</label><select id="app-state" required><option value="">Select state</option></select></div>
         </div><button class="btn btn-primary" id="submit-application" type="submit">Submit application</button></form>
       </div>
+      <p class="details-privacy">🔒 We do not ask for BVN, bank account number, or bank name.</p>
+    </div>
+    <p class="details-help">Already completed your details? <button type="button" class="text-button" id="details-back-login">Go to login</button></p>
+  </div>
+</section>
+
+<section class="view" id="dashboard-view"><div class="container dash-shell">
+  <div class="student-ad-slot" aria-label="Advertisement"><span>Advertisement</span></div><div class="dash-layout">
+    <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
+    <div class="main-dash">
+      <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
+      <section class="student-welcome"><span class="eyebrow">STUDENT DASHBOARD</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>Your student support overview, all in one place.</p></section>
+      <section class="deadline-countdown-card" aria-live="polite">
+        <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
+        <div class="countdown-units"><div><strong id="countdown-days">—</strong><small>Days</small></div><div><strong id="countdown-hours">—</strong><small>Hours</small></div><div><strong id="countdown-minutes">—</strong><small>Minutes</small></div></div>
+      </section>
+      <section class="allocation-card">
+        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">STUDENT SUPPORT ALLOCATION</span><span class="allocation-tag">Student information</span></div>
+        <strong class="allocation-amount">₦115,000</strong>
+        <p>This is the support allocation amount displayed for registered students. It is not cash already paid into your account.</p>
+        <div class="allocation-lock"><span>🔒</span><div><strong>Withdrawal is not yet available</strong><small>After paying your school fees, submit your official receipt for admin verification. Withdrawal can only be enabled after verification and confirmation that funds are available.</small></div></div>
+      </section>
+      <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
+      <div class="msg" id="dashboard-msg" role="status"></div>
       <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Your submitted student information.</p></div></div><div class="details-grid" id="application-details"></div></div>
       <div class="panel" id="settings-panel" style="display:none"><h2>Account settings</h2><p class="muted">Change your account password securely.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted">This application does not request BVN, bank account number, or bank name. Never share your password, OTP, or banking PIN.</p></div>
     </div>
