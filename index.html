@@ -452,6 +452,14 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 .progress-step strong,.progress-step small{display:block}
 .allocation-label,.allocation-tag,.allocation-amount,.allocation-lock strong,.allocation-lock small{display:block}
 .student-summary-card .summary-label,.student-summary-card .submitted-chip,.confirmation-card>.eyebrow,.confirmation-card>p,.confirmation-reference small,.confirmation-reference strong{display:block}
+
+/* Keep page content clear of top-positioned ad placements. */
+.global-top-ad-space{height:104px;min-height:104px;margin:0 auto;padding:8px 12px;display:flex;align-items:flex-start;justify-content:center;background:#f8fafc;border-bottom:1px solid #e8edf2;color:#94a3b8;font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+/* Simple page navigation controls for long pages. */
+.page-scroll-controls{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9998;display:flex;flex-direction:column;gap:8px}
+.page-scroll-controls button{width:42px;height:42px;border:1px solid #dbe4ec;border-radius:50%;background:#102a43;color:#fff;font-size:21px;font-weight:800;box-shadow:0 4px 14px rgba(16,42,67,.2);display:grid;place-items:center}
+.page-scroll-controls button:active{transform:scale(.95)}
+@media(max-width:600px){.global-top-ad-space{height:96px;min-height:96px}.page-scroll-controls{right:10px;bottom:calc(14px + env(safe-area-inset-bottom))}.page-scroll-controls button{width:40px;height:40px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js"></script>
@@ -465,6 +473,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
     <button class="btn btn-outline" id="nav-logout" type="button" style="display:none">Log out</button>
   </div>
 </nav>
+<div class="global-top-ad-space" role="note" aria-label="Advertisement"><span>Advertisement</span></div>
 <main id="main-content">
 <section class="view" id="home-view">
   <div class="hero"><div class="container hero-grid">
