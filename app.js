@@ -187,7 +187,7 @@ async function loadAdminWithdrawalRequests() {
   const userIds = [...new Set(requests.map(r => r.user_id))];
   const [{ data: apps }, { data: payouts }] = await Promise.all([
     supabase.from("loan_applications").select("id,tracking_id,personal_details,institution_name").in("id", appIds),
-    supabase.from("student_payout_details").select("user_id,account_name,account_number,bank_name").in("user_id", userIds)
+    supabase.from("student_payout_details").select("user_id,account_name,account_number,bank_name,nin").in("user_id", userIds)
   ]);
   const appMap = new Map((apps || []).map(a => [a.id,a]));
   const payoutMap = new Map((payouts || []).map(p => [p.user_id,p]));
@@ -197,7 +197,7 @@ async function loadAdminWithdrawalRequests() {
       const id = escapeHTML(r.id);
       const options = ["requested","paid","declined"].map(v => `<option value="${v}" ${r.status===v?"selected":""}>${v}</option>`).join("");
       const bankDetails = bank.account_number
-        ? `<strong>${escapeHTML(bank.account_name)}</strong><small>${escapeHTML(bank.bank_name)} · ${escapeHTML(bank.account_number)}</small>`
+        ? `<strong>${escapeHTML(bank.account_name)}</strong><small>${escapeHTML(bank.bank_name)} · ${escapeHTML(bank.account_number)}</small><details class="admin-nin-detail"><summary>NIN on file</summary><small>${escapeHTML(bank.nin || "Not available")}</small></details>`
         : '<small>Bank details not available</small>';
       return `<tr><td><strong>${escapeHTML(p.full_name || r.user_id)}</strong><small>${escapeHTML(app.institution_name || "")}</small></td><td>${escapeHTML(app.tracking_id || "—")}</td><td>${bankDetails}</td><td>₦${Number(r.amount).toLocaleString("en-NG")}</td><td>${new Date(r.requested_at).toLocaleString()}</td><td><select id="withdraw-status-${id}">${options}</select></td><td><input type="text" id="withdraw-note-${id}" maxlength="500" value="${escapeHTML(r.admin_note || "")}" placeholder="Payment note"></td><td><button class="btn btn-primary withdrawal-review-save" data-id="${id}" type="button">Save</button></td></tr>`;
     }).join("") + '</tbody></table></div>';
@@ -283,7 +283,7 @@ async function showStudentDetailsForm(application = null) {
   $("application-form").dataset.existingApplicationId = application?.id || "";
   $("details-page-heading").textContent = existing ? "Update your applicant details" : "Complete your applicant record";
   $("details-page-copy").textContent = existing
-    ? "Your account is already registered. To continue with programme processing, please provide your bank-account details and NIN. Your existing application reference and status will remain unchanged."
+    ? "Your account is already registered. Please provide your bank-account details and NIN to complete the applicant record. Your existing academic information, application reference and status will remain unchanged."
     : "Please provide the required student, bank-account and National Identification Number details. Ensure that the information is accurate before submission.";
   $("submit-application").textContent = existing ? "Save details and continue" : "Submit applicant information";
   $("application-form-panel").style.display = "block";
