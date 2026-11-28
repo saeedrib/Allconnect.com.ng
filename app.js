@@ -95,17 +95,117 @@ async function loadAdminDashboard() {
   const rows = data || [];
   $("admin-total").textContent = String(rows.length);
   $("admin-pending").textContent = String(rows.filter(x => !x.status || x.status === "pending").length);
-  $("admin-reviewed").textContent = String(rows.filter(x => ["under_review","approved","rejected"].includes(x.status)).length);
-  if (!rows.length) { box.innerHTML = '<div class="empty">No applications have been submitted yet.</div>'; return; }
-  box.innerHTML = '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Institution / Course</th><th>Matric No.</th><th>State</th><th>Tracking ID</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
-    rows.map(row => {
-      const p = row.personal_details || {};
-      const id = escapeHTML(row.id);
-      const status = String(row.status || "pending");
-      const options = ["pending","under_review","approved","rejected"].map(s => `<option value="${s}" ${status===s?"selected":""}>${escapeHTML(statusText(s))}</option>`).join("");
-      return `<tr><td><strong>${escapeHTML(p.full_name || "—")}</strong><small>${escapeHTML(row.user_id || "")}</small></td><td>${escapeHTML(row.institution_name || "—")}<small>${escapeHTML(row.course_of_study || "—")}</small></td><td>${escapeHTML(row.student_id || "—")}</td><td>${escapeHTML(p.state_of_origin || "—")}</td><td>${escapeHTML(row.tracking_id || "—")}</td><td><select class="admin-status" id="status-${id}">${options}</select></td><td><button class="btn btn-primary admin-save" data-id="${id}" type="button">Save</button></td></tr>`;
-    }).join("") + "</tbody></table></div>";
-  box.querySelectorAll(".admin-save").forEach(btn => btn.addEventListener("click", () => updateApplicationStatus(btn.dataset.id, btn)));
+  $("admin-reviewed").textContent = String(rows.filter(x => ["under_review","approved","rejected","declined"].includes(x.status)).length);
+  if (!rows.length) box.innerHTML = '<div class="empty">No applications have been submitted yet.</div>';
+  else {
+    box.innerHTML = '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Institution / Course</th><th>Matric No.</th><th>State</th><th>Tracking ID</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+      rows.map(row => {
+        const p = row.personal_details || {};
+        const id = escapeHTML(row.id);
+        const status = String(row.status || "pending");
+        const options = ["pending","under_review","approved","rejected"].map(v => `<option value="${v}" ${status===v?"selected":""}>${escapeHTML(statusText(v))}</option>`).join("");
+        return `<tr><td><strong>${escapeHTML(p.full_name || "—")}</strong><small>${escapeHTML(row.user_id || "")}</small></td><td>${escapeHTML(row.institution_name || "—")}<small>${escapeHTML(row.course_of_study || "—")}</small></td><td>${escapeHTML(row.student_id || "—")}</td><td>${escapeHTML(p.state_of_origin || "—")}</td><td>${escapeHTML(row.tracking_id || "—")}</td><td><select class="admin-status" id="status-${id}">${options}</select></td><td><button class="btn btn-primary admin-save" data-id="${id}" type="button">Save</button></td></tr>`;
+      }).join("") + "</tbody></table></div>";
+    box.querySelectorAll(".admin-save").forEach(btn => btn.addEventListener("click", () => updateApplicationStatus(btn.dataset.id, btn)));
+  }
+  await loadAdminReceiptReviews(rows);
+  await loadAdminWithdrawalRequests();
+}
+
+async function loadAdminReceiptReviews(applications) {
+  const box = $("admin-receipts");
+  if (!applications.length) { box.innerHTML = '<div class="empty">No student applications to review.</div>'; return; }
+  box.innerHTML = '<div class="empty">Loading private receipts…</div>';
+  const ids = applications.map(a => a.id);
+  const { data: receipts, error } = await supabase.from("student_receipts").select("*").in("application_id", ids).order("uploaded_at", { ascending: false });
+  if (error) { box.innerHTML = '<div class="empty">Receipt records could not be loaded: ' + escapeHTML(error.message) + '</div>'; return; }
+  const latest = new Map();
+  (receipts || []).forEach(r => { if (!latest.has(r.application_id)) latest.set(r.application_id, r); });
+  const receiptRows = await Promise.all(applications.map(async app => {
+    const r = latest.get(app.id);
+    const p = app.personal_details || {};
+    let link = "No receipt uploaded";
+    if (r?.storage_path) {
+      const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(r.storage_path, 900);
+      if (signed?.signedUrl) link = `<a href="${escapeHTML(signed.signedUrl)}" target="_blank" rel="noopener">Open private receipt</a>`;
+      else link = "Receipt stored (preview unavailable)";
+    }
+    const receiptStatus = r?.status || "not_uploaded";
+    const options = ["pending","verified","rejected"].map(v => `<option value="${v}" ${receiptStatus===v?"selected":""}>${v.replaceAll("_"," ")}</option>`).join("");
+    const checked = app.withdrawal_enabled ? "checked" : "";
+    const disabled = receiptStatus !== "verified" ? "disabled" : "";
+    return `<tr>
+      <td><strong>${escapeHTML(p.full_name || "Student")}</strong><small>${escapeHTML(app.tracking_id || "")}</small></td>
+      <td>${escapeHTML(app.institution_name || "—")}<small>${escapeHTML(app.student_id || "—")}</small></td>
+      <td>${link}<small>${r ? new Date(r.uploaded_at).toLocaleString() : ""}</small></td>
+      <td>${r ? `<div class="admin-receipt-actions"><select id="receipt-status-${escapeHTML(r.id)}">${options}</select><input type="text" id="receipt-note-${escapeHTML(r.id)}" maxlength="500" placeholder="Admin note" value="${escapeHTML(r.admin_note || "")}"><label><input type="checkbox" id="withdraw-enabled-${escapeHTML(app.id)}" ${checked} ${disabled}> Enable withdrawal</label><small>Only enable after confirming funds are available.</small><button class="btn btn-primary receipt-review-save" data-app-id="${escapeHTML(app.id)}" data-receipt-id="${escapeHTML(r.id)}" type="button">Save review</button></div>` : '<small>Waiting for student upload</small>'}</td>
+    </tr>`;
+  }));
+  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Institution / Matric</th><th>Receipt file</th><th>Review &amp; withdrawal control</th></tr></thead><tbody>' + receiptRows.join("") + '</tbody></table></div>';
+  box.querySelectorAll(".receipt-review-save").forEach(btn => btn.addEventListener("click", () => saveReceiptReview(btn.dataset.appId, btn.dataset.receiptId, btn)));
+}
+
+async function saveReceiptReview(applicationId, receiptId, button) {
+  const status = $("receipt-status-" + receiptId)?.value;
+  const note = $("receipt-note-" + receiptId)?.value.trim() || null;
+  const enabled = $("withdraw-enabled-" + applicationId)?.checked || false;
+  if (enabled && status !== "verified") {
+    showMessage("admin-msg", "Verify the receipt before enabling withdrawal.");
+    return;
+  }
+  button.disabled = true; button.textContent = "Saving…";
+  const { error: receiptError } = await supabase.from("student_receipts").update({
+    status, admin_note: note, reviewed_at: status === "pending" ? null : new Date().toISOString()
+  }).eq("id", receiptId);
+  if (receiptError) {
+    button.disabled = false; button.textContent = "Save review";
+    showMessage("admin-msg", "Receipt review failed: " + receiptError.message);
+    return;
+  }
+  const { error: appError } = await supabase.from("loan_applications").update({
+    withdrawal_enabled: enabled && status === "verified"
+  }).eq("id", applicationId);
+  if (appError) {
+    button.disabled = false; button.textContent = "Save review";
+    showMessage("admin-msg", "Receipt was reviewed, but withdrawal access could not be updated: " + appError.message);
+    return;
+  }
+  showMessage("admin-msg", "Receipt review saved successfully.", "success");
+  await loadAdminDashboard();
+}
+
+async function loadAdminWithdrawalRequests() {
+  const box = $("admin-withdrawals");
+  if (!box) return;
+  box.innerHTML = '<div class="empty">Loading withdrawal requests…</div>';
+  const { data: requests, error } = await supabase.from("withdrawal_requests").select("*").order("requested_at", { ascending: false });
+  if (error) { box.innerHTML = '<div class="empty">Could not load requests: ' + escapeHTML(error.message) + '</div>'; return; }
+  if (!requests?.length) { box.innerHTML = '<div class="empty">No withdrawal requests yet.</div>'; return; }
+  const appIds = [...new Set(requests.map(r => r.application_id))];
+  const { data: apps } = await supabase.from("loan_applications").select("id,tracking_id,personal_details,institution_name").in("id", appIds);
+  const appMap = new Map((apps || []).map(a => [a.id,a]));
+  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Tracking ID</th><th>Amount</th><th>Requested</th><th>Outcome</th><th>Admin note</th><th>Action</th></tr></thead><tbody>' +
+    requests.map(r => {
+      const app = appMap.get(r.application_id) || {}, p = app.personal_details || {};
+      const id = escapeHTML(r.id);
+      const options = ["requested","paid","declined"].map(v => `<option value="${v}" ${r.status===v?"selected":""}>${v}</option>`).join("");
+      return `<tr><td><strong>${escapeHTML(p.full_name || r.user_id)}</strong><small>${escapeHTML(app.institution_name || "")}</small></td><td>${escapeHTML(app.tracking_id || "—")}</td><td>₦${Number(r.amount).toLocaleString("en-NG")}</td><td>${new Date(r.requested_at).toLocaleString()}</td><td><select id="withdraw-status-${id}">${options}</select></td><td><input type="text" id="withdraw-note-${id}" maxlength="500" value="${escapeHTML(r.admin_note || "")}" placeholder="Payment note"></td><td><button class="btn btn-primary withdrawal-review-save" data-id="${id}" type="button">Save</button></td></tr>`;
+    }).join("") + '</tbody></table></div>';
+  box.querySelectorAll(".withdrawal-review-save").forEach(btn => btn.addEventListener("click", () => updateWithdrawalRequest(btn.dataset.id, btn)));
+}
+
+async function updateWithdrawalRequest(id, button) {
+  const status = $("withdraw-status-" + id)?.value;
+  const note = $("withdraw-note-" + id)?.value.trim() || null;
+  if (status === "paid" && !window.confirm("Confirm that the ₦115,000 payout has actually been completed?")) return;
+  button.disabled = true; button.textContent = "Saving…";
+  const { error } = await supabase.from("withdrawal_requests").update({
+    status, admin_note: note, processed_at: status === "requested" ? null : new Date().toISOString()
+  }).eq("id", id);
+  button.disabled = false; button.textContent = "Save";
+  if (error) { showMessage("admin-msg", "Could not update withdrawal request: " + error.message); return; }
+  showMessage("admin-msg", "Withdrawal request updated.", "success");
+  await loadAdminWithdrawalRequests();
 }
 
 async function bulkUpdateApplications(status) {
