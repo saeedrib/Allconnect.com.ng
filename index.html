@@ -538,7 +538,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
     <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
     <div class="main-dash">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
-      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your tuition-support application, receipt verification and disbursement progress.</p></section>
+      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your tuition-support application, receipt verification and disbursement progress.</p><button class="btn btn-primary" id="create-new-application-btn" type="button">＋ Create New Application</button></section>
       <section class="application-progress" aria-label="Application progress"><div class="progress-step" data-progress-step="1"><span>1</span><div><strong>Profile Submitted</strong><small>Applicant record</small></div></div><i></i><div class="progress-step" data-progress-step="2"><span>2</span><div><strong>Receipt Uploaded</strong><small>Tuition evidence</small></div></div><i></i><div class="progress-step" data-progress-step="3"><span>3</span><div><strong>Under Review</strong><small>Administrative check</small></div></div><i></i><div class="progress-step" data-progress-step="4"><span>4</span><div><strong>Disbursed</strong><small>Payment completed</small></div></div></section>
       <section class="deadline-countdown-card" aria-live="polite">
         <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
@@ -553,6 +553,19 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
       <div class="msg" id="dashboard-msg" role="status"></div>
       <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Your submitted student information.</p></div></div><div class="details-grid" id="application-details"></div></div>
+
+      <section class="panel receipt-workflow-panel" id="document-review-panel" style="display:none">
+        <div class="panel-head"><div><h2>Supporting documents</h2><p class="muted">Upload the requested document and check its approval status here.</p></div></div>
+        <div class="receipt-upload-area">
+          <label for="supporting-document-type">Document type</label>
+          <select id="supporting-document-type"><option value="admission_letter">Admission letter</option><option value="student_id">Student ID card</option><option value="school_fee_invoice">School fee invoice</option><option value="other_supporting_document">Other supporting document</option></select>
+          <label for="supporting-document-file">Choose document (PDF, JPG or PNG · max 10 MB)</label>
+          <input id="supporting-document-file" type="file" accept="application/pdf,image/jpeg,image/png">
+          <button class="btn btn-primary" id="upload-document-btn" type="button">Upload document securely</button>
+        </div>
+        <div class="msg" id="document-msg" role="status"></div>
+        <div id="student-document-list"></div>
+      </section>
 
       <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
         <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Submit your official tuition payment receipt for administrative verification and await the outcome of the review.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
@@ -598,6 +611,8 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
   </div>
 
   <div class="panel"><div class="panel-head"><div><h2>Applicant records and assessment</h2><p class="muted">Review submitted records and record the appropriate assessment outcome.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
+
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Supporting document approval</h2><p class="muted">Approve or reject every document uploaded by students. Students can see the decision in their dashboard.</p></div></div><div id="admin-documents"><div class="empty">Loading document reviews…</div></div></div>
 
   <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Tuition receipt verification and disbursement authorisation</h2><p class="muted">Review submitted evidence and authorise disbursement only after verification and confirmation of available programme funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
   <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Disbursement requests</h2><p class="muted">Review applicant bank details and record the outcome only after the transfer has been completed.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
