@@ -306,6 +306,54 @@ body{background:#f8fafc;color:#1f2937}
 .deadline-notice{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:12px 15px;border:1px solid #a7f3d0;border-left:4px solid #059669;border-radius:12px;background:#ecfdf5;color:#065f46;font-size:13px;line-height:1.45}
 .deadline-notice strong{font-weight:850}
 #admin-view .admin-deadline{margin-top:8px}
+
+/* AllConnect student dashboard — polished responsive refresh */
+#dashboard-view{background:#f5f7fb;background-image:none;color:#1f2937}
+#dashboard-view .dash-shell{width:min(1100px,94%);padding:28px 0 80px}
+#dashboard-view .dash-layout{display:flex;flex-direction:column;gap:0}
+#dashboard-view .student-ad-slot{width:100%;min-height:54px;margin:0 0 18px;border:1px dashed #dce4ed;background:#fff;color:#8a96a6;border-radius:14px}
+#dashboard-view .student-bottom-nav{display:flex;gap:8px;align-items:center;padding:8px;background:#fff;border:1px solid #e5eaf1;border-radius:16px;margin:0 0 24px;box-shadow:0 5px 18px rgba(16,38,63,.04)}
+#dashboard-view .student-bottom-nav .side-item{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;margin:0;padding:12px 15px;border-radius:11px;color:#526174;font-size:13px;font-weight:750;background:transparent}
+#dashboard-view .student-bottom-nav .side-item.active{background:#e9f7ef;color:#087448;box-shadow:none}
+#dashboard-view .student-welcome{padding:0 2px 20px}
+#dashboard-view .student-welcome .eyebrow{color:#078455;font-size:11px;letter-spacing:.13em}
+#dashboard-view .student-welcome h1{font-size:clamp(26px,4vw,35px);color:#172b43;letter-spacing:-1px;margin:6px 0}
+#dashboard-view .student-welcome p{font-size:14px;color:#66758a}
+#dashboard-view .deadline-notice{margin:0 0 18px;padding:12px 15px;border-radius:12px;background:#fff9e9;border:1px solid #f2e2b9;color:#795c1b;font-size:13px}
+#dashboard-view .student-summary-card{padding:23px 24px;border:1px solid #e2e9f0;border-radius:19px;background:#fff;box-shadow:0 8px 25px rgba(20,40,65,.05);margin-bottom:18px}
+#dashboard-view .summary-top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:19px;border-bottom:1px solid #edf1f5}
+#dashboard-view .summary-label{display:block;color:#718096;font-size:10px;font-weight:850;letter-spacing:.1em;margin-bottom:9px}
+#dashboard-view #status-badge{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:9px;font-size:12px;letter-spacing:.02em;box-shadow:none}
+#dashboard-view .submitted-chip{display:inline-flex;align-items:center;border-radius:30px;background:#f1f5f9;color:#526174;padding:7px 11px;font-size:11px;font-weight:800}
+#dashboard-view .tracking-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:18px}
+#dashboard-view .tracking-row strong{display:block;color:#1c3046;font-size:15px;overflow-wrap:anywhere}
+#dashboard-view .copy-tracking{border:1px solid #dce5ed;background:#fff;color:#33465a;border-radius:9px;padding:9px 15px;font-size:12px;font-weight:800}
+#dashboard-view .copy-tracking:hover{background:#f4f8fb}
+#dashboard-view .panel{border:1px solid #e3e9f0;border-radius:18px;padding:24px;background:#fff;box-shadow:0 7px 22px rgba(20,40,65,.04)}
+#dashboard-view .panel h2{color:#1c3046;font-size:19px}
+#dashboard-view .panel .muted{color:#718096}
+#dashboard-view .detail{background:#f8fafc;border:1px solid #e8edf3;border-radius:12px}
+#dashboard-view .detail strong{color:#24364a}
+#dashboard-view .field input,#dashboard-view .field select{background:#fbfcfe;border-color:#dbe3ec;border-radius:11px;min-height:47px}
+#dashboard-view #submit-application{background:#087a50;border-radius:11px;min-height:47px}
+#dashboard-view #dashboard-msg{margin:0 0 16px}
+@media(max-width:760px){
+ #dashboard-view .dash-shell{width:100%;padding:18px 16px 100px}
+ #dashboard-view .student-bottom-nav{position:fixed;left:12px;right:12px;bottom:10px;z-index:9999;margin:0;border-radius:17px;padding:7px;box-shadow:0 8px 28px rgba(16,38,63,.16);backdrop-filter:blur(12px)}
+ #dashboard-view .student-bottom-nav .side-item{flex-direction:column;gap:4px;padding:8px 5px;min-height:52px;font-size:11px}
+ #dashboard-view .student-ad-slot{min-height:48px;margin-bottom:18px}
+ #dashboard-view .student-welcome{padding-bottom:17px}
+ #dashboard-view .student-summary-card{padding:18px;border-radius:16px}
+ #dashboard-view .summary-top{align-items:flex-start}
+ #dashboard-view .tracking-row{align-items:flex-end}
+ #dashboard-view .panel{padding:18px;border-radius:16px}
+ #dashboard-view .form-grid,#dashboard-view .details-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+ #dashboard-view .summary-top{flex-direction:column}
+ #dashboard-view .tracking-row strong{font-size:13px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js"></script>
