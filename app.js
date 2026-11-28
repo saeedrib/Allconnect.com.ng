@@ -733,9 +733,11 @@ async function handleApplication(event) {
     let newlyCreatedApplication = false;
 
     if (applicationId) {
-      const { error } = await supabase.from("loan_applications")
-        .update(details).eq("id", applicationId).eq("user_id", currentUser.id);
+      const { data: updated, error } = await supabase.from("loan_applications")
+        .update(details).eq("id", applicationId).eq("user_id", currentUser.id)
+        .select("id").maybeSingle();
       if (error) throw error;
+      if (!updated?.id) throw new Error("Your application record could not be updated. Please sign out and sign in again, then retry.");
     } else {
       const payload = {
         ...details,
@@ -748,6 +750,11 @@ async function handleApplication(event) {
       if (error) throw error;
       applicationId = created.id;
       newlyCreatedApplication = true;
+
+      // Keep the new record ID immediately so a later payout-save retry updates
+      // this application instead of accidentally inserting a duplicate.
+      form.dataset.existingApplicationId = applicationId;
+      currentApplicationRecord = { ...details, id: applicationId, user_id: currentUser.id };
     }
 
     const { error: payoutError } = await supabase.from("student_payout_details").upsert({
