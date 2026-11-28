@@ -143,14 +143,12 @@ function setDashboardTab(tab) {
   Object.entries(tabs).forEach(([key, id]) => { const button = $(id); if (button) button.classList.toggle("active", key === tab); });
   const welcome = document.querySelector("#dashboard-view .student-welcome");
   const summary = document.querySelector("#dashboard-view .student-summary-card");
-  const message = $("dashboard-msg"), form = $("application-form-panel");
+  const message = $("dashboard-msg");
   const details = $("application-status-panel"), settings = $("settings-panel");
-  const hasApp = details?.dataset.hasApp === "yes";
   if (welcome) welcome.style.display = tab === "settings" ? "none" : "block";
   if (summary) summary.style.display = tab === "overview" ? "block" : "none";
   if (message) message.style.display = tab === "settings" ? "none" : "block";
-  if (form) form.style.display = tab === "application" && !hasApp ? "block" : "none";
-  if (details) details.style.display = tab === "application" && hasApp ? "block" : "none";
+  if (details) details.style.display = tab === "application" ? "block" : "none";
   if (settings) settings.style.display = tab === "settings" ? "block" : "none";
 }
 
@@ -169,10 +167,10 @@ async function loadApplication() {
     return;
   }
   if (!data) {
-    activeDashboardTab = "application";
-    $("application-status-panel").dataset.hasApp = "no";
-    $("application-status-panel").style.display = "none";
+    clearMessage("details-msg");
+    $("app-full-name").value = currentUser.user_metadata?.full_name || "";
     $("application-form-panel").style.display = "block";
+    showView("student-details");
     $("stat-application").textContent = "Not submitted";
     $("stat-status").textContent = "—";
     $("stat-status").closest(".stat-card").classList.remove("status-pending","status-under-review","status-approved","status-rejected");
@@ -180,11 +178,10 @@ async function loadApplication() {
     $("application-status-panel").classList.remove("status-pending","status-under-review","status-approved","status-rejected");
     $("stat-tracking").textContent = "—";
     $("tracking-copy").dataset.copy = "";
-    $("app-full-name").value = currentUser.user_metadata?.full_name || "";
-    setDashboardTab(activeDashboardTab);
     return;
   }
 
+  showView("dashboard");
   activeDashboardTab = "overview";
   $("application-status-panel").dataset.hasApp = "yes";
   $("application-form-panel").style.display = "none";
@@ -271,10 +268,11 @@ async function handlePasswordChange(event) {
 async function handleApplication(event) {
   event.preventDefault();
   if (!currentUser || submitting) return;
-  clearMessage("dashboard-msg");
+  const messageId = $("student-details-view").style.display !== "none" ? "details-msg" : "dashboard-msg";
+  clearMessage("dashboard-msg"); clearMessage("details-msg");
   const deadline = new Date("2026-12-16T00:00:00+01:00");
   if (new Date() >= deadline) {
-    showMessage("dashboard-msg", "The application deadline (15 December 2026) has passed. New applications are closed.");
+    showMessage(messageId, "The application deadline (15 December 2026) has passed. New applications are closed.");
     return;
   }
   const fullName = $("app-full-name").value.trim();
@@ -283,7 +281,7 @@ async function handleApplication(event) {
   const course = $("app-course").value.trim();
   const state = $("app-state").value;
   if (![fullName, institution, studentId, course, state].every(Boolean)) {
-    showMessage("dashboard-msg", "Please complete all five application fields."); return;
+    showMessage(messageId, "Please complete all five application fields."); return;
   }
 
   submitting = true;
@@ -320,7 +318,7 @@ async function handleApplication(event) {
     await loadApplication();
     showMessage("dashboard-msg", "Application submitted successfully. Please keep your tracking ID.", "success");
   } catch (err) {
-    showMessage("dashboard-msg", `We could not submit your application: ${err.message || "Please try again."}`);
+    showMessage(messageId, `We could not submit your application: ${err.message || "Please try again."}`);
   } finally {
     submitting = false; button.disabled = false; button.textContent = "Submit application";
   }
@@ -331,9 +329,30 @@ async function logout() {
   currentUser = null; setNavigation(); showView("home");
 }
 
+function updateDeadlineCountdown() {
+  const deadline = new Date("2026-12-16T00:00:00+01:00");
+  const now = new Date();
+  const remaining = deadline.getTime() - now.getTime();
+  const message = $("deadline-countdown-message");
+  if (remaining <= 0) {
+    ["countdown-days","countdown-hours","countdown-minutes"].forEach(id => { if ($(id)) $(id).textContent = "0"; });
+    if (message) message.textContent = "The application deadline has passed.";
+    return;
+  }
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  if ($("countdown-days")) $("countdown-days").textContent = String(days);
+  if ($("countdown-hours")) $("countdown-hours").textContent = String(hours).padStart(2,"0");
+  if ($("countdown-minutes")) $("countdown-minutes").textContent = String(minutes).padStart(2,"0");
+  if (message) message.textContent = "Time remaining to complete your application.";
+}
+
 function init() {
   $("year").textContent = new Date().getFullYear();
   $("app-state").insertAdjacentHTML("beforeend", STATES.map(s => `<option value="${s}">${s}</option>`).join(""));
+  updateDeadlineCountdown();
+  setInterval(updateDeadlineCountdown, 60000);
 
   $("nav-login").addEventListener("click", () => showView("login"));
   $("nav-register").addEventListener("click", () => showView("register"));
@@ -341,6 +360,7 @@ function init() {
   $("hero-register").addEventListener("click", () => showView("register"));
   $("to-register").addEventListener("click", e => { e.preventDefault(); showView("register"); });
   $("to-login").addEventListener("click", e => { e.preventDefault(); showView("login"); });
+  if ($("details-back-login")) $("details-back-login").addEventListener("click", () => showView("login"));
   $("brand-home").addEventListener("click", e => { e.preventDefault(); currentUser ? openDashboard() : showView("home"); });
   $("nav-logout").addEventListener("click", logout);
   if ($("dash-logout")) $("dash-logout").addEventListener("click", logout);
