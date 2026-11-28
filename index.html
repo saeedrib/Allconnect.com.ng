@@ -460,6 +460,44 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 .page-scroll-controls button{width:42px;height:42px;border:1px solid #dbe4ec;border-radius:50%;background:#102a43;color:#fff;font-size:21px;font-weight:800;box-shadow:0 4px 14px rgba(16,42,67,.2);display:grid;place-items:center}
 .page-scroll-controls button:active{transform:scale(.95)}
 @media(max-width:600px){.global-top-ad-space{height:96px;min-height:96px}.page-scroll-controls{right:10px;bottom:calc(14px + env(safe-area-inset-bottom))}.page-scroll-controls button{width:40px;height:40px}}
+/* Modern student application form */
+#student-details-view{background:radial-gradient(circle at 12% 5%,#e8f7ef 0,transparent 34%),linear-gradient(180deg,#f5f9fc,#edf4f2)}
+#student-details-view .details-shell{width:min(940px,92%);padding:42px 0 72px}
+#student-details-view .details-intro{position:relative;overflow:hidden;padding:30px 32px;margin-bottom:22px;border-radius:24px;background:linear-gradient(120deg,#102a43 0%,#174b63 62%,#147052 100%);color:#fff;box-shadow:0 18px 40px rgba(16,42,67,.14)}
+#student-details-view .details-intro:after{content:"";position:absolute;width:220px;height:220px;right:-65px;top:-110px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 24px #ffffff0c,0 0 0 48px #ffffff08}
+#student-details-view .details-intro .eyebrow{color:#a7f3d0}
+#student-details-view .details-intro h1{position:relative;z-index:1;color:#fff;font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-1px;margin:10px 0}
+#student-details-view .details-intro>p{position:relative;z-index:1;max-width:650px;color:#e1edf2;font-size:15px;margin:0}
+#student-details-view .details-highlight{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:22px;padding:13px 15px;max-width:390px;border:1px solid #ffffff30;border-radius:14px;background:#ffffff12;backdrop-filter:blur(8px)}
+#student-details-view .details-highlight-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#ffffff20;color:#a7f3d0;font-size:20px}
+#student-details-view .details-highlight strong,#student-details-view .details-highlight small{display:block;color:#fff}
+#student-details-view .details-highlight small{font-size:11px;color:#d4e7e8;margin-top:2px}
+#student-details-view .details-steps{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:24px;flex-wrap:wrap}
+#student-details-view .details-steps .step{display:flex;align-items:center;gap:7px;color:#e3edf2;font-size:11px;font-weight:750}
+#student-details-view .details-steps .step b{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#ffffff20;color:#fff}
+#student-details-view .details-steps .step.active b{background:#a7f3d0;color:#104d3a}
+#student-details-view .details-steps i{width:30px;height:1px;background:#ffffff50}
+#student-details-view .details-card{padding:clamp(20px,4vw,34px);border:1px solid #e2eaf0;border-radius:23px;background:#fff;box-shadow:0 14px 38px rgba(16,42,67,.07)}
+#student-details-view .details-card-heading{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+#student-details-view .details-card-heading h2{margin:0;color:#102a43;font-size:22px;letter-spacing:-.4px}
+#student-details-view .details-card-heading p{margin:4px 0 0;color:#718096;font-size:13px}
+#student-details-view .details-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:#e8f7ef;color:#08764e;font-size:23px;font-weight:900}
+#student-details-view .details-progress{height:5px;background:#edf2f6;border-radius:20px;margin:0 0 18px;overflow:hidden}
+#student-details-view .details-progress span{display:block;width:65%;height:100%;border-radius:20px;background:linear-gradient(90deg,#10b981,#0f766e)}
+#student-details-view .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+#student-details-view .field{margin:11px 0 14px}
+#student-details-view .field label{display:block;margin-bottom:7px;color:#253b50;font-size:12px;font-weight:850}
+#student-details-view .field input,#student-details-view .field select{width:100%;min-height:52px;padding:13px 15px;border:1px solid #dce5ec;border-radius:13px;background:#f8fafc;color:#1f2937;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+#student-details-view .field input:focus,#student-details-view .field select:focus{background:#fff;border-color:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.12)}
+#student-details-view .field small{display:block;margin-top:5px;color:#8290a1;font-size:10px}
+#student-details-view .details-consent{display:flex;align-items:flex-start;gap:10px;margin:18px 0;padding:14px;border:1px solid #dceee5;border-radius:13px;background:#f2fbf6;color:#526476;font-size:11px;line-height:1.6}
+#student-details-view .details-consent input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#059669}
+#student-details-view #submit-application{width:100%;min-height:54px;margin-top:6px;border-radius:13px;background:linear-gradient(100deg,#08764e,#10a879);box-shadow:0 8px 18px rgba(8,118,78,.18);font-size:14px}
+#student-details-view #submit-application:hover{filter:brightness(1.04);transform:translateY(-1px)}
+#student-details-view .details-privacy{margin:16px 4px 0;color:#7a8796;font-size:11px;line-height:1.7}
+#student-details-view .details-help{text-align:center;color:#718096;font-size:12px;margin-top:20px}
+#student-details-view .details-help .text-button{border:0;background:none;color:#08764e;font-weight:800}
+@media(max-width:620px){#student-details-view .details-shell{width:94%;padding:22px 0 54px}#student-details-view .details-intro{padding:24px 20px;border-radius:19px}#student-details-view .details-intro h1{font-size:29px}#student-details-view .details-steps{gap:7px}#student-details-view .details-steps .step{font-size:10px}#student-details-view .details-steps i{width:15px}#student-details-view .details-card{padding:19px;border-radius:18px}#student-details-view .details-card-heading h2{font-size:19px}#student-details-view .form-grid{grid-template-columns:1fr;gap:0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js"></script>
@@ -512,31 +550,28 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
   <div class="container details-shell">
     
     <div class="details-intro">
-      <span class="eyebrow">ALLCONNECT STUDENT SUPPORT PROGRAMME</span>
-      <h1 id="details-page-heading">Complete your applicant record</h1>
-      <p id="details-page-copy">Please provide the required student, bank-account and National Identification Number details. Ensure that the information is accurate before submission.</p>
+      <span class="eyebrow">ALLCONNECT · STUDENT SUPPORT</span>
+      <h1 id="details-page-heading">Start your student support application</h1>
+      <p id="details-page-copy">Complete five simple details to create or update your student application.</p>
+      <div class="details-highlight"><span class="details-highlight-icon">✦</span><div><strong>Your next step starts here</strong><small>Clear, simple and secure student information form</small></div></div>
       <div class="details-steps"><span class="step active"><b>1</b> Account created</span><i></i><span class="step active"><b>2</b> Applicant information</span><i></i><span class="step"><b>3</b> Dashboard access</span></div>
     </div>
     <div class="details-card">
-      <div class="details-card-heading"><div class="details-icon">✓</div><div><h2>Applicant information form</h2><p>All fields marked below are mandatory for completion of your applicant record.</p></div></div>
+      <div class="details-card-heading"><div class="details-icon">✦</div><div><h2>Student information</h2><p>Fill in the details below. All five fields are required.</p></div></div>
       <div class="details-progress"><span></span></div>
       <div class="msg" id="details-msg" role="status"></div>
 <div class="panel" id="application-form-panel">
         <form id="application-form"><div class="form-grid">
-          <div class="field"><label for="app-full-name">Full Name</label><input id="app-full-name" maxlength="120" required></div>
-          <div class="field"><label for="app-institution">Institution Name</label><input id="app-institution" maxlength="180" required></div>
-          <div class="field"><label for="app-student-id">Student ID / Matric Number</label><input id="app-student-id" maxlength="100" required></div>
-          <div class="field"><label for="app-course">Course of Study</label><input id="app-course" maxlength="160" required></div>
-          <div class="field"><label for="app-state">State of Origin</label><select id="app-state" required><option value="">Select state</option></select></div>
-          <div class="field"><label for="app-account-name">Bank Account Name</label><input id="app-account-name" maxlength="120" autocomplete="name" required placeholder="Name as registered with your bank"></div>
-          <div class="field"><label for="app-account-number">Bank Account Number</label><input id="app-account-number" type="text" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[0-9]{10}" required placeholder="10-digit account number"></div>
-          <div class="field"><label for="app-bank-name">Bank Name</label><input id="app-bank-name" maxlength="120" autocomplete="off" required placeholder="Enter your bank name"></div>
-          <div class="field"><label for="app-nin">National Identification Number (NIN)</label><input id="app-nin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="11" pattern="[0-9]{11}" required placeholder="11-digit NIN"></div>
+          <div class="field"><label for="app-full-name">Full name</label><input id="app-full-name" maxlength="120" autocomplete="name" placeholder="Enter your full name" required><small>Use the name on your student record.</small></div>
+          <div class="field"><label for="app-institution">Institution name</label><input id="app-institution" maxlength="180" placeholder="e.g. Modibbo Adama University" required><small>Enter your university, polytechnic or college.</small></div>
+          <div class="field"><label for="app-student-id">Student ID / Matric number</label><input id="app-student-id" maxlength="100" placeholder="Enter your matriculation number" required></div>
+          <div class="field"><label for="app-course">Course of study</label><input id="app-course" maxlength="160" placeholder="e.g. Computer Science" required></div>
+          <div class="field"><label for="app-state">State of origin</label><select id="app-state" required><option value="">Choose your state</option></select></div>
         </div>
-        <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that these details are accurate and belong to me. I authorise AllConnect to use them only for application administration, identity checks and, where approved, processing student-support payments.</span></label>
+        <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that the student information I have provided is accurate and belongs to me. I understand it will be used to administer my application.</span></label>
         <button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button></form>
       </div>
-      <p class="details-privacy">🔒 Your bank and NIN details are stored in a separate access-controlled record. Do not share your NIN, account details or login credentials publicly. AllConnect does not request your BVN, PIN or bank password.</p>
+      <p class="details-privacy">🔒 Your details are submitted securely for application administration. This form does not ask for your BVN, NIN, bank account number, card details or banking PIN.</p>
     </div>
     <p class="details-help">Already completed your details? <button type="button" class="text-button" id="details-back-login">Go to login</button></p>
   </div>
@@ -547,7 +582,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
     <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
     <div class="main-dash">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
-      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your tuition-support application, receipt verification and disbursement progress.</p><button class="btn btn-primary" id="create-new-application-btn" type="button">＋ Create New Application</button></section>
+      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your tuition-support application, receipt verification and disbursement progress.</p><button class="btn btn-primary" id="create-new-application-btn" type="button">✎ Update My Details</button></section>
       <section class="application-progress" aria-label="Application progress"><div class="progress-step" data-progress-step="1"><span>1</span><div><strong>Profile Submitted</strong><small>Applicant record</small></div></div><i></i><div class="progress-step" data-progress-step="2"><span>2</span><div><strong>Receipt Uploaded</strong><small>Tuition evidence</small></div></div><i></i><div class="progress-step" data-progress-step="3"><span>3</span><div><strong>Under Review</strong><small>Administrative check</small></div></div><i></i><div class="progress-step" data-progress-step="4"><span>4</span><div><strong>Disbursed</strong><small>Payment completed</small></div></div></section>
       <section class="deadline-countdown-card" aria-live="polite">
         <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
