@@ -145,10 +145,12 @@ function setDashboardTab(tab) {
   const summary = document.querySelector("#dashboard-view .student-summary-card");
   const message = $("dashboard-msg");
   const details = $("application-status-panel"), settings = $("settings-panel");
+  const receiptPanel = $("receipt-wallet-panel");
   if (welcome) welcome.style.display = tab === "settings" ? "none" : "block";
   if (summary) summary.style.display = tab === "overview" ? "block" : "none";
   if (message) message.style.display = tab === "settings" ? "none" : "block";
   if (details) details.style.display = tab === "application" ? "block" : "none";
+  if (receiptPanel) receiptPanel.style.display = tab === "overview" ? "block" : "none";
   if (settings) settings.style.display = tab === "settings" ? "block" : "none";
 }
 
@@ -156,7 +158,7 @@ async function loadApplication() {
   clearMessage("dashboard-msg");
   const { data, error } = await supabase
     .from("loan_applications")
-    .select("id,tracking_id,status,institution_name,student_id,course_of_study,personal_details,submitted_at")
+    .select("id,tracking_id,status,institution_name,student_id,course_of_study,personal_details,submitted_at,withdrawal_enabled")
     .eq("user_id", currentUser.id)
     .order("submitted_at", { ascending: false })
     .limit(1)
@@ -184,7 +186,9 @@ async function loadApplication() {
   showView("dashboard");
   activeDashboardTab = "overview";
   $("application-status-panel").dataset.hasApp = "yes";
+  $("application-status-panel").dataset.applicationId = data.id;
   $("application-form-panel").style.display = "none";
+  await loadReceiptWorkflow(data);
   $("application-status-panel").style.display = "none";
   const personal = data.personal_details || {};
   const status = statusText(data.status);
@@ -206,6 +210,123 @@ async function loadApplication() {
     `<div class="detail"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value || "—")}</strong></div>`
   ).join("");
   setDashboardTab(activeDashboardTab);
+}
+
+ 
+async function loadReceiptWorkflow(application) {
+  const panel = $("receipt-wallet-panel");
+  if (!panel || !application?.id) return;
+  panel.style.display = activeDashboardTab === "overview" ? "block" : "none";
+  clearMessage("receipt-msg");
+  const { data: receipt, error: receiptError } = await supabase.from("student_receipts")
+    .select("*").eq("application_id", application.id)
+    .order("uploaded_at", { ascending: false }).limit(1).maybeSingle();
+  if (receiptError) {
+    showMessage("receipt-msg", "Could not load receipt status: " + receiptError.message);
+    return;
+  }
+  const pill = $("receipt-status-pill");
+  const uploadArea = $("receipt-upload-area");
+  const current = $("receipt-current");
+  const status = receipt?.status || "not_uploaded";
+  if (pill) {
+    pill.textContent = status === "not_uploaded" ? "Not uploaded" : status.replaceAll("_"," ");
+    pill.className = "receipt-status-pill " + (["pending","verified","rejected"].includes(status) ? status : "");
+  }
+  if (receipt) {
+    current.style.display = "block";
+    const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(receipt.storage_path, 900);
+    current.innerHTML = `<strong>Latest receipt:</strong> ${escapeHTML(receipt.original_filename)} · ${escapeHTML(status.replaceAll("_"," "))}` +
+      (signed?.signedUrl ? ` · <a href="${escapeHTML(signed.signedUrl)}" target="_blank" rel="noopener">View your receipt</a>` : "") +
+      (receipt.admin_note ? `<br><strong>Admin note:</strong> ${escapeHTML(receipt.admin_note)}` : "");
+  } else current.style.display = "none";
+  const canReplace = !receipt || status === "rejected";
+  uploadArea.style.display = canReplace ? "grid" : "none";
+  const requestButton = $("request-withdrawal-btn");
+  const requestHelp = $("withdrawal-explanation");
+  const enabled = application.withdrawal_enabled === true;
+  const eligible = status === "verified" && enabled;
+  const { data: request, error: requestError } = await supabase.from("withdrawal_requests")
+    .select("*").eq("application_id", application.id).maybeSingle();
+  if (requestError) showMessage("receipt-msg", "Could not load withdrawal request: " + requestError.message);
+  if (request) {
+    requestButton.disabled = true;
+    requestButton.textContent = request.status === "paid" ? "Marked as paid" : request.status === "declined" ? "Request declined" : "Request submitted";
+    $("withdrawal-request-status").style.display = "block";
+    $("withdrawal-request-status").textContent = request.status === "paid"
+      ? "The admin has recorded this request as paid."
+      : request.status === "declined"
+        ? "Your request was declined. Please contact support for details."
+        : "Your withdrawal request has been received and is awaiting admin processing.";
+    if (request.admin_note) $("withdrawal-request-status").textContent += " Admin note: " + request.admin_note;
+  } else {
+    $("withdrawal-request-status").style.display = "none";
+    requestButton.disabled = !eligible;
+    requestButton.textContent = eligible ? "Request ₦115,000 withdrawal" : "Withdrawal locked";
+    requestHelp.textContent = eligible
+      ? "Your receipt is verified and the administrator has enabled withdrawal because funds are available. You may now submit a request."
+      : status !== "verified"
+        ? "Withdrawal is locked until your school-fee receipt is verified."
+        : "Your receipt is verified. Withdrawal will open only when an administrator confirms funds are available.";
+  }
+  requestButton.dataset.applicationId = application.id;
+}
+
+async function handleReceiptUpload() {
+  const applicationId = $("application-status-panel")?.dataset.applicationId;
+  const file = $("school-fee-receipt")?.files?.[0];
+  if (!currentUser || !applicationId) return showMessage("receipt-msg", "Your application could not be identified. Refresh and try again.");
+  if (!file) return showMessage("receipt-msg", "Please choose your school-fee receipt first.");
+  const allowed = ["application/pdf","image/jpeg","image/png"];
+  if (!allowed.includes(file.type)) return showMessage("receipt-msg", "Upload a PDF, JPG or PNG receipt only.");
+  if (file.size > 10 * 1024 * 1024) return showMessage("receipt-msg", "The receipt must be 10 MB or smaller.");
+  const button = $("upload-receipt-btn");
+  button.disabled = true; button.textContent = "Uploading securely…";
+  clearMessage("receipt-msg");
+  const ext = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const path = `${currentUser.id}/${applicationId}/receipt-${Date.now()}.${ext}`;
+  try {
+    const { error: uploadError } = await supabase.storage.from("loan-documents").upload(path, file, {
+      contentType: file.type, upsert: false
+    });
+    if (uploadError) throw uploadError;
+    const { error: insertError } = await supabase.from("student_receipts").insert({
+      application_id: applicationId, user_id: currentUser.id, storage_path: path,
+      original_filename: file.name.slice(0,240), mime_type: file.type, size_bytes: file.size, status: "pending"
+    });
+    if (insertError) {
+      await supabase.storage.from("loan-documents").remove([path]);
+      throw insertError;
+    }
+    $("school-fee-receipt").value = "";
+    showMessage("receipt-msg", "Receipt uploaded successfully. It is now waiting for admin verification.", "success");
+    const { data: app } = await supabase.from("loan_applications").select("id,withdrawal_enabled").eq("id", applicationId).maybeSingle();
+    if (app) await loadReceiptWorkflow(app);
+    showMessage("receipt-msg", "Receipt uploaded successfully. It is now waiting for admin verification.", "success");
+  } catch (err) {
+    showMessage("receipt-msg", "Receipt upload failed: " + (err.message || "Please try again."));
+  } finally {
+    button.disabled = false; button.textContent = "Upload receipt securely";
+  }
+}
+
+async function requestStudentWithdrawal() {
+  const button = $("request-withdrawal-btn");
+  const applicationId = button.dataset.applicationId;
+  if (!applicationId || button.disabled) return;
+  if (!window.confirm("Submit a request for the ₦115,000 student support allocation? This is a request only, not an instant payment.")) return;
+  button.disabled = true; button.textContent = "Submitting…";
+  const { error } = await supabase.from("withdrawal_requests").insert({
+    application_id: applicationId, user_id: currentUser.id, amount: 115000, status: "requested"
+  });
+  if (error) {
+    showMessage("receipt-msg", "Could not submit withdrawal request: " + error.message);
+    button.disabled = false; button.textContent = "Request ₦115,000 withdrawal";
+    return;
+  }
+  showMessage("receipt-msg", "Your withdrawal request has been submitted.", "success");
+  const { data: app } = await supabase.from("loan_applications").select("id,withdrawal_enabled").eq("id", applicationId).maybeSingle();
+  if (app) await loadReceiptWorkflow(app);
 }
 
 async function handleRegister(event) {
@@ -383,6 +504,8 @@ function init() {
   $("register-form").addEventListener("submit", handleRegister);
   $("application-form").addEventListener("submit", handleApplication);
   $("password-form").addEventListener("submit", handlePasswordChange);
+  if ($("upload-receipt-btn")) $("upload-receipt-btn").addEventListener("click", handleReceiptUpload);
+  if ($("request-withdrawal-btn")) $("request-withdrawal-btn").addEventListener("click", requestStudentWithdrawal);
 
   if (!window.supabase?.createClient) {
     showMessage("login-msg", "Supabase could not load. Check your internet connection and refresh the page."); return;
