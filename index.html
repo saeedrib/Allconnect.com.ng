@@ -12,8 +12,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102a43">
 <meta name="monetag" content="fbb4d095c8dd542ad1da5d98204c544d">
-<meta name="description" content="Student Loan Found — independent private student support initiative for Nigerian students.">
-<title>Student Loan Found | Student Support Portal</title>
+<meta name="description" content="AllConnect Student Support Programme — application, verification and student assistance information.">
+<title>AllConnect | Student Support Programme</title>
 <style>
 :root{--navy:#102a43;--navy2:#173f5f;--green:#176b45;--green2:#21845a;--ink:#263746;--muted:#718096;--line:#e2e8f0;--bg:#f3f6fa;--white:#fff;--shadow:0 16px 42px rgba(16,42,67,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}
@@ -382,6 +382,8 @@ body{background:#f8fafc;color:#1f2937}
 #student-details-view .field input:focus,#student-details-view .field select:focus{background:#fff;border-color:#16805b;box-shadow:0 0 0 4px rgba(22,128,91,.1)}
 #student-details-view #submit-application{width:100%;min-height:52px;border-radius:13px;font-size:15px;margin-top:15px;background:linear-gradient(100deg,#126b4d,#16845e);box-shadow:0 8px 18px rgba(20,112,82,.16)}
 .details-privacy{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#f3f8f5;color:#47705d;font-size:12px}
+.details-consent{display:flex;align-items:flex-start;gap:10px;margin:16px 0 4px;padding:13px 14px;border:1px solid #dce8e2;border-radius:12px;background:#f7faf8;color:#405b4d;font-size:12px;line-height:1.55}
+.details-consent input{width:18px;height:18px;flex:0 0 18px;margin-top:1px;accent-color:#147052}
 .details-help{text-align:center;color:#718096;font-size:13px;margin-top:20px}
 .text-button{border:0;background:transparent;color:#147052;font-weight:800;text-decoration:underline}
 .deadline-countdown-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;margin-bottom:16px;border-radius:19px;background:linear-gradient(115deg,#102a43,#174b63 65%,#176b55);color:#fff;box-shadow:0 12px 28px rgba(16,42,67,.12)}
@@ -453,18 +455,18 @@ body{background:#f8fafc;color:#1f2937}
 <main>
 <section class="view" id="home-view">
   <div class="hero"><div class="container hero-grid">
-    <div><span class="eyebrow">Independent private student support initiative</span>
-      <h1>Supporting your education. <span style="color:var(--green)">Building your future.</span></h1>
-      <p>Explore interest-free student assistance and tuition support opportunities for eligible Nigerian students, with a simple and privacy-conscious application process.</p>
-      <div class="hero-actions"><button class="btn btn-primary" id="hero-register">Get started</button><button class="btn btn-outline" id="hero-login">Student login</button></div>
+    <div><span class="eyebrow">AllConnect Student Support Programme</span>
+      <h1>Supporting eligible students. <span style="color:var(--green)">Strengthening educational access.</span></h1>
+      <p>AllConnect provides a structured application and review process for eligible Nigerian students seeking educational support. Applicants can submit their information, monitor verification progress and receive official updates through the student portal.</p>
+      <div class="hero-actions"><button class="btn btn-primary" id="hero-register">Commence application</button><button class="btn btn-outline" id="hero-login">Applicant sign-in</button></div>
     </div>
-    <aside class="trust-card"><div class="shield">✓</div><h3>Privacy comes first</h3><p class="muted">Your application asks only for the five basic student details listed below.</p>
-      <ul class="trust-list"><li>No BVN collection</li><li>No bank account number</li><li>No bank name</li><li>Track status from your dashboard</li></ul>
+    <aside class="trust-card"><div class="shield">✓</div><h3>Applicant information</h3><p class="muted">Applicants are required to provide accurate academic, banking and identity information for administrative review.</p>
+      <ul class="trust-list"><li>Student information and institution details</li><li>Bank account details for approved disbursement</li><li>NIN for identity-record purposes</li><li>Application tracking and review updates</li></ul>
     </aside>
   </div></div>
-  <div class="container section"><h2>Simple. Clear. Student-focused.</h2><p class="lead">Create an account, submit your student information, and check your application status from one secure dashboard.</p>
-    <div class="cards"><article class="info-card"><h3>01. Create account</h3><p>Register with an email address you can access.</p></article><article class="info-card"><h3>02. Submit details</h3><p>Provide your name, institution, matric number, course, and state.</p></article><article class="info-card"><h3>03. Track application</h3><p>Use your dashboard to view your tracking ID and application status.</p></article></div>
-    <div class="notice"><strong>Transparency notice:</strong> Student Loan Found is a private initiative, not a Nigerian government agency or NELFUND. Funding is not guaranteed. Publish clear eligibility criteria, funding availability, and award terms before accepting applications or promising support. Never pay an individual to unlock an application.</div>
+  <div class="container section"><h2>Application and assessment procedure</h2><p class="lead">The programme uses a documented process for applicant registration, information review, supporting-document verification and status notification.</p>
+    <div class="cards"><article class="info-card"><h3>01. Applicant registration</h3><p>Create an account using an active email address and retain your login credentials securely.</p></article><article class="info-card"><h3>02. Information submission</h3><p>Provide complete student, bank-account and identity details. Ensure that all information is accurate and belongs to you.</p></article><article class="info-card"><h3>03. Administrative review</h3><p>Monitor your application reference, review status and any further instructions from the programme administration.</p></article></div>
+    <div class="notice"><strong>Programme status and disclosure:</strong> AllConnect is an independently operated student-support initiative and is not a Federal or State Government agency, nor is it affiliated with NELFUND. Applications are subject to eligibility assessment, verification, available programme funds and the applicable award terms. Submission does not by itself constitute approval or a guarantee of payment. No applicant should pay an individual to influence an application.</div>
   </div>
 </section>
 
@@ -487,13 +489,13 @@ body{background:#f8fafc;color:#1f2937}
   <div class="container details-shell">
     <div class="student-ad-slot details-ad-slot" aria-label="Advertisement"><span>Advertisement</span></div>
     <div class="details-intro">
-      <span class="eyebrow">WELCOME TO ALLCONNECT</span>
-      <h1>Let’s complete your student profile.</h1>
-      <p>Just five details are needed to prepare your student support application. Take your time and make sure the information is correct.</p>
-      <div class="details-steps"><span class="step active"><b>1</b> Account created</span><i></i><span class="step active"><b>2</b> Student details</span><i></i><span class="step"><b>3</b> Dashboard</span></div>
+      <span class="eyebrow">ALLCONNECT STUDENT SUPPORT PROGRAMME</span>
+      <h1 id="details-page-heading">Complete your applicant record</h1>
+      <p id="details-page-copy">Please provide the required student, bank-account and National Identification Number details. Ensure that the information is accurate before submission.</p>
+      <div class="details-steps"><span class="step active"><b>1</b> Account created</span><i></i><span class="step active"><b>2</b> Applicant information</span><i></i><span class="step"><b>3</b> Dashboard access</span></div>
     </div>
     <div class="details-card">
-      <div class="details-card-heading"><div class="details-icon">✓</div><div><h2>Student information</h2><p>All five fields are required. Your information is kept with your application.</p></div></div>
+      <div class="details-card-heading"><div class="details-icon">✓</div><div><h2>Applicant information form</h2><p>All fields marked below are mandatory for completion of your applicant record.</p></div></div>
       <div class="details-progress"><span></span></div>
       <div class="msg" id="details-msg" role="status"></div>
 <div class="panel" id="application-form-panel">
@@ -503,9 +505,15 @@ body{background:#f8fafc;color:#1f2937}
           <div class="field"><label for="app-student-id">Student ID / Matric Number</label><input id="app-student-id" maxlength="100" required></div>
           <div class="field"><label for="app-course">Course of Study</label><input id="app-course" maxlength="160" required></div>
           <div class="field"><label for="app-state">State of Origin</label><select id="app-state" required><option value="">Select state</option></select></div>
-        </div><button class="btn btn-primary" id="submit-application" type="submit">Submit application</button></form>
+          <div class="field"><label for="app-account-name">Bank Account Name</label><input id="app-account-name" maxlength="120" autocomplete="name" required placeholder="Name as registered with your bank"></div>
+          <div class="field"><label for="app-account-number">Bank Account Number</label><input id="app-account-number" type="text" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[0-9]{10}" required placeholder="10-digit account number"></div>
+          <div class="field"><label for="app-bank-name">Bank Name</label><input id="app-bank-name" maxlength="120" autocomplete="off" required placeholder="Enter your bank name"></div>
+          <div class="field"><label for="app-nin">National Identification Number (NIN)</label><input id="app-nin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="11" pattern="[0-9]{11}" required placeholder="11-digit NIN"></div>
+        </div>
+        <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that these details are accurate and belong to me. I authorise AllConnect to use them only for application administration, identity checks and, where approved, processing student-support payments.</span></label>
+        <button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button></form>
       </div>
-      <p class="details-privacy">🔒 We do not ask for BVN, bank account number, or bank name.</p>
+      <p class="details-privacy">🔒 Your bank and NIN details are stored in a separate access-controlled record. Do not share your NIN, account details or login credentials publicly. AllConnect does not request your BVN, PIN or bank password.</p>
     </div>
     <p class="details-help">Already completed your details? <button type="button" class="text-button" id="details-back-login">Go to login</button></p>
   </div>
@@ -516,7 +524,7 @@ body{background:#f8fafc;color:#1f2937}
     <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
     <div class="main-dash">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
-      <section class="student-welcome"><span class="eyebrow">STUDENT DASHBOARD</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>Your student support overview, all in one place.</p></section>
+      <section class="student-welcome"><span class="eyebrow">STUDENT DASHBOARD</span><h1>Applicant dashboard: <span id="welcome-heading">Student</span></h1><p>Official programme updates, application status and administrative instructions.</p></section>
       <section class="deadline-countdown-card" aria-live="polite">
         <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
         <div class="countdown-units"><div><strong id="countdown-days">—</strong><small>Days</small></div><div><strong id="countdown-hours">—</strong><small>Hours</small></div><div><strong id="countdown-minutes">—</strong><small>Minutes</small></div></div>
