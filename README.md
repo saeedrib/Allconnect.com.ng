@@ -1,45 +1,61 @@
-# Student Loan Found — updated frontend package
+# AllConnect Student Support Initiative
 
-## Included in this update
-- Refreshed student-loan-focused homepage, typography, spacing and mobile responsive styling.
-- Expanded homepage with portal overview, steps and a clear independent-portal disclaimer.
-- More structured student application form sections.
-- Ad interstitial after sign-in: **Open Advertisement, then Continue to Dashboard**, then **Continue to Dashboard**.
-- Ad step repeats after logout and a fresh login.
-- Frontend check to discourage a second loan application from the same account.
+**Website:** https://allconnect.com.ng
 
-## Important deployment and production notes
-This ZIP is a frontend update only. It has not been deployed to Vercel. Upload these four files to the existing Vercel project and deploy before the live website changes.
+AllConnect Student Support Initiative is an independent, privately operated Nigerian student-support programme portal. It provides information and an application workflow for eligible students seeking up to **₦115,000 in tuition support or reimbursement**, subject to programme assessment, receipt verification and available funds.
 
-The ad gate only detects that the student clicked the ad link; it cannot prove that the ad was fully viewed or guarantee a visit. The external ad opens in a new tab. Confirm the advertising provider permits this flow and review its terms before production use.
+AllConnect is **not a government agency and is not affiliated with NELFUND**. An application or displayed allocation is not a guarantee of approval or payment.
 
-The duplicate-application check in this version is in the browser. For reliable enforcement, add a database unique constraint or a secure server-side rule allowing only one active/submitted application per user. Do not rely on frontend checks alone.
+## Project overview
 
-The homepage intentionally describes Student Loan Found as an independent portal. Do not imply government ownership, guaranteed approval or guaranteed funding unless formally authorised and documented.
+This repository contains the frontend for the AllConnect website and its student/admin portal.
 
-The application form collects account name, account number and bank name. BVN has been removed from the form and is not sent to Supabase. Bank details are still sensitive personal data; collect them only with a clear purpose, appropriate notice and tested access controls. Document upload still needs wiring to the private Supabase Storage bucket before collecting files.
+- Public landing page explaining the independent tuition-support programme.
+- Supabase email authentication and student application submission.
+- Student dashboard with application status, tracking ID, deadline information and a four-stage progress tracker.
+- Private tuition-receipt upload and review workflow.
+- Withdrawal requests remain locked until the receipt is verified and an administrator confirms that funds have been allocated.
+- Admin dashboard is mounted only after the signed-in user's Supabase role is confirmed as `admin`.
+- Responsive, mobile-first layout with a sticky student navigation on smaller screens.
+- Privacy policy and programme non-affiliation disclaimer.
 
-## Existing Supabase connection
-The existing Supabase URL and publishable key are retained in `app.js`. No service-role key or Twilio credentials are included.
+## Technology
 
-## Deploy
-1. Download and extract the ZIP.
-2. Upload the contents of the `student-loan-found` folder to the existing Vercel project, replacing the previous frontend files.
-3. Deploy.
-4. Test signup/login, ad gate, continue, logout/re-login, application submission, and duplicate submission using a test account.
+- HTML, CSS and JavaScript
+- Supabase Auth, database and private Storage
+- Vercel deployment connected to the GitHub repository
 
+The Supabase project URL and publishable/anon key are configured in `app.js`. Never place a Supabase service-role key, private API key, banking credential or user secret in frontend code.
 
-## Production-readiness notes
-- The frontend points to the existing Supabase project and uses Supabase Auth plus the `profiles`, `user_roles`, and `loan_applications` tables.
-- The connected Supabase project was inspected: it is active, the required tables exist, and Row Level Security is enabled with student/admin policies.
-- This is a real database-connected portal, not a browser-only demo. However, it is not yet a fully verified lending/disbursement service. The programme owner must confirm its legal authority, eligibility rules, funding source, privacy notice and operational process.
-- BVN has been removed from the form and is not included in application data. Account name, account number and bank name remain.
-- Document upload is not enabled yet. Do not ask students to upload documents until private storage and access policies are configured.
-- Before public launch, fix the Supabase security advisor warnings and test signup, email verification, login, student isolation, admin permissions, application submission and status updates with separate test accounts.
+## Advertising placements
 
-## Application form update (30 October 2026)
-- Expanded personal details: date of birth, gender, phone, email, nationality, state, LGA, ward and full residential address.
-- Bank information inputs retained: account name, account number and bank name. BVN deliberately removed.
-- Application data is stored in the existing `personal_details` and `payment_details` JSON fields, so no new database columns are needed if the existing table schema is unchanged.
-- The long **Important information** disclaimer paragraph has been removed from the homepage as requested.
-- IMPORTANT SECURITY CHECK BEFORE PUBLIC LAUNCH: the current frontend sends account name, account number and bank name into the existing Supabase `payment_details` JSON field. BVN is not collected. Before collecting real bank details, verify encryption or other suitable protection, strict admin access, retention/deletion rules, consent and privacy notices. RLS alone is not encryption.
+The page reserves three labelled `.ad-slot` containers:
+
+1. Landing page
+2. Bottom of the student dashboard
+3. Application confirmation page
+
+The Monetag site-verification meta tag is retained in `index.html`. The current repository version does not contain a banner-compatible Monetag ad script or zone code inside these containers. Add only the provider's supported banner/native-ad code to these placements; an In-Page Push or vignette script is not a container-bound banner and should not be represented as one.
+
+## Privacy and security
+
+The application may collect applicant identity, institution, NIN, bank-account and tuition-receipt information for programme administration and approved disbursement. The site states that it will never request a BVN, ATM-card details or banking PIN.
+
+Before accepting real applicants, the programme operator must ensure that the privacy notice, lawful basis, retention/deletion process, Supabase Row Level Security, Storage policies and administrator access controls are appropriate and tested. Frontend role checks are not a substitute for database-level security.
+
+## Local development
+
+1. Clone this repository.
+2. Serve the project root with a local static web server.
+3. Confirm that the Supabase project configuration in `app.js` points to the intended project.
+4. Test authentication, student record isolation, receipt upload, admin permissions and withdrawal workflow with separate test accounts.
+
+## Deployment
+
+The production site is hosted at **https://allconnect.com.ng** through Vercel. Commits pushed to the connected deployment branch can trigger a Vercel deployment automatically, depending on the project's Git integration and deployment settings.
+
+After deployment, verify the public landing page, signup/login, student dashboard, receipt upload, confirmation page and admin access. A successful Git push does not by itself confirm that the Vercel build completed successfully.
+
+## Programme and funding notice
+
+The ₦115,000 figure is a maximum support amount, not a promise of payment. Eligibility, approval, final amount and disbursement depend on programme rules, successful checks, verified tuition evidence and available programme funds. The programme operator is responsible for publishing accurate terms and ensuring that funding is actually available before enabling payouts.

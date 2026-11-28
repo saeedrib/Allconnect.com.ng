@@ -480,7 +480,7 @@ async function handleReceiptUpload() {
     }
     $("school-fee-receipt").value = "";
     showMessage("receipt-msg", "Receipt uploaded successfully. It is now waiting for admin verification.", "success");
-    const { data: app } = await supabase.from("loan_applications").select("id,withdrawal_enabled").eq("id", applicationId).maybeSingle();
+    const { data: app } = await supabase.from("loan_applications").select("id,status,withdrawal_enabled").eq("id", applicationId).maybeSingle();
     if (app) await loadReceiptWorkflow(app);
     showMessage("receipt-msg", "Receipt uploaded successfully. It is now waiting for admin verification.", "success");
   } catch (err) {
@@ -505,7 +505,7 @@ async function requestStudentWithdrawal() {
     return;
   }
   showMessage("receipt-msg", "Your withdrawal request has been submitted.", "success");
-  const { data: app } = await supabase.from("loan_applications").select("id,withdrawal_enabled").eq("id", applicationId).maybeSingle();
+  const { data: app } = await supabase.from("loan_applications").select("id,status,withdrawal_enabled").eq("id", applicationId).maybeSingle();
   if (app) await loadReceiptWorkflow(app);
 }
 
