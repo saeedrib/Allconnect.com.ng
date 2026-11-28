@@ -439,13 +439,23 @@ body{background:#f8fafc;color:#1f2937}
 .admin-receipt-actions small{color:#718096;line-height:1.4}
 @media(max-width:650px){.receipt-step-list{grid-template-columns:1fr}.withdrawal-request-area{align-items:flex-start;flex-direction:column}.withdrawal-request-area .btn{width:100%}.receipt-upload-area .btn{width:100%}}
 
+/* AllConnect 2026 visual system */
+:root{--navy:#0F172A;--navy2:#1e293b;--green:#10B981;--green2:#059669;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#F8FAFC;--white:#fff;--shadow:0 12px 32px rgba(15,23,42,.06)}
+body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px solid #e2e8f0}.brand{max-width:65%;font-size:clamp(13px,2vw,18px);line-height:1.2}.brand-icon{background:#0F172A}.hero{background:linear-gradient(120deg,#f1f5f9 0%,#fff 58%,#ecfdf5 100%)}.hero h1{color:#0F172A}.btn-primary{background:#10B981}.btn-primary:hover{background:#059669}
+.ad-slot{position:relative;min-height:90px;height:90px;margin:24px auto;padding:22px 12px 10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.ad-slot>span{position:absolute;top:7px;left:10px;color:#94a3b8;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.ad-slot-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center}.landing-ad-slot{width:min(1120px,91%);margin:22px auto 30px}.dashboard-ad-slot{margin:28px auto 18px;width:100%}.confirmation-ad-slot{width:100%;margin:24px 0}
+.application-progress{display:flex;align-items:center;gap:9px;padding:16px 18px;margin:0 0 18px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 5px 18px rgba(15,23,42,.035)}.application-progress>i{height:2px;flex:1;background:#e2e8f0;min-width:8px}.progress-step{display:flex;align-items:center;gap:8px;min-width:0;color:#94a3b8}.progress-step>span{height:29px;width:29px;flex:0 0 29px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;color:#64748b;font-size:12px;font-weight:850}.progress-step strong{display:block;font-size:11px;line-height:1.25;color:#64748b;white-space:nowrap}.progress-step small{display:block;font-size:9px;color:#94a3b8;white-space:nowrap}.progress-step.is-complete>span,.progress-step.is-current>span{background:#10B981;color:#fff}.progress-step.is-complete strong,.progress-step.is-current strong{color:#0f172a}.progress-step.is-current>span{box-shadow:0 0 0 4px #d1fae5}
+#dashboard-view .allocation-card{border-color:#d1fae5;background:linear-gradient(135deg,#fff,#f0fdf4)}#dashboard-view .allocation-amount{color:#059669}#dashboard-view .status-pill.status-pending{background:#fef3c7!important;color:#92400e!important;border:1px solid #fcd34d}#dashboard-view .status-pill.status-under-review{background:#dbeafe!important;color:#1d4ed8!important;border:1px solid #93c5fd}#dashboard-view .status-pill.status-approved{background:#d1fae5!important;color:#047857!important;border:1px solid #6ee7b7}
+#dashboard-view .student-bottom-nav{background:rgba(255,255,255,.98);border-color:#e2e8f0}#dashboard-view .student-bottom-nav .side-item.active{background:#ecfdf5;color:#047857}#dashboard-view .dash-shell{padding-bottom:30px}#dashboard-view .main-dash{padding-bottom:10px}
+.confirmation-shell{min-height:65vh;display:grid;place-items:center;padding:40px 0}.confirmation-card{width:min(620px,100%);padding:32px;background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 18px 50px rgba(15,23,42,.08);text-align:center}.confirmation-mark{width:58px;height:58px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:#d1fae5;color:#047857;font-size:30px;font-weight:900}.confirmation-card h1{color:#0f172a;font-size:clamp(26px,4vw,36px);line-height:1.15;margin:10px 0}.confirmation-card>p{color:#64748b}.confirmation-reference{margin:20px 0;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}.confirmation-reference small,.confirmation-reference strong{display:block}.confirmation-reference small{font-size:10px;color:#64748b;letter-spacing:.1em;font-weight:800}.confirmation-reference strong{font-size:20px;color:#0f172a;margin-top:5px;overflow-wrap:anywhere}.privacy-shell{max-width:850px;padding:42px 0 60px}.privacy-shell h1{color:#0f172a;font-size:36px}.privacy-shell h2{font-size:18px;color:#0f172a;margin:24px 0 6px}.privacy-shell p{color:#475569}.footer{background:#0f172a;color:#cbd5e1;padding:26px 0}.footer-inner{align-items:center}.footer a{color:#d1fae5;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.application-progress{gap:4px;padding:12px 8px;overflow-x:auto}.progress-step{flex-direction:column;text-align:center;gap:5px;min-width:66px}.progress-step strong{font-size:9px;white-space:normal}.progress-step small{display:none}.application-progress>i{min-width:6px}#dashboard-view .student-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:grid;grid-template-columns:repeat(3,1fr);border-radius:17px 17px 0 0;margin:0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px rgba(15,23,42,.1)}#dashboard-view .student-bottom-nav .side-item{min-height:54px;flex-direction:column;gap:4px;padding:7px 5px;font-size:11px}#dashboard-view .dash-shell{padding-bottom:105px}.confirmation-card{padding:24px 18px}.footer-inner{flex-direction:column;align-items:flex-start}.brand{max-width:58%}}
+@media(min-width:761px){#dashboard-view .student-bottom-nav{position:static}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js"></script>
 </head>
 <body>
 <nav class="topbar">
-  <a class="brand" href="#" id="brand-home"><span class="brand-icon">SL</span>Student Loan Found</a>
+  <a class="brand" href="#" id="brand-home"><span class="brand-icon">AC</span>AllConnect Student Support Initiative</a>
   <div class="top-actions">
     <button class="btn btn-outline" id="nav-login" type="button">Log in</button>
     <button class="btn btn-primary" id="nav-register" type="button">Register</button>
@@ -456,18 +466,19 @@ body{background:#f8fafc;color:#1f2937}
 <section class="view" id="home-view">
   <div class="hero"><div class="container hero-grid">
     <div><span class="eyebrow">AllConnect Student Support Programme</span>
-      <h1>Supporting eligible students. <span style="color:var(--green)">Strengthening educational access.</span></h1>
-      <p>AllConnect provides a structured application and review process for eligible Nigerian students seeking educational support. Applicants can submit their information, monitor verification progress and receive official updates through the student portal.</p>
-      <div class="hero-actions"><button class="btn btn-primary" id="hero-register">Commence application</button><button class="btn btn-outline" id="hero-login">Applicant sign-in</button></div>
+      <h1>Empowering Nigerian Students Through <span style="color:var(--green)">Direct Tuition Support.</span></h1>
+      <p>Apply for up to ₦115,000 in verified tuition support. Simple registration, transparent review, and direct bank disbursement.</p>
+      <div class="hero-actions"><button class="btn btn-primary" id="hero-register">Start your application</button><button class="btn btn-outline" id="hero-login">Student sign in</button></div>
     </div>
-    <aside class="trust-card"><div class="shield">✓</div><h3>Applicant information</h3><p class="muted">Applicants are required to provide accurate academic, banking and identity information for administrative review.</p>
-      <ul class="trust-list"><li>Student information and institution details</li><li>Bank account details for approved disbursement</li><li>NIN for identity-record purposes</li><li>Application tracking and review updates</li></ul>
+    <aside class="trust-card"><div class="shield">✓</div><h3>Applicant information</h3><p class="muted">Eligible applicants can request tuition reimbursement support after paying their school fees and submitting valid proof of payment for review.</p>
+      <ul class="trust-list"><li>Up to ₦115,000 in tuition support</li><li>Access-controlled applicant records</li><li>Receipt verification before disbursement</li><li>Application tracking and review updates</li></ul>
     </aside>
   </div></div>
-  <div class="container section"><h2>Application and assessment procedure</h2><p class="lead">The programme uses a documented process for applicant registration, information review, supporting-document verification and status notification.</p>
-    <div class="cards"><article class="info-card"><h3>01. Applicant registration</h3><p>Create an account using an active email address and retain your login credentials securely.</p></article><article class="info-card"><h3>02. Information submission</h3><p>Provide complete student, bank-account and identity details. Ensure that all information is accurate and belongs to you.</p></article><article class="info-card"><h3>03. Administrative review</h3><p>Monitor your application reference, review status and any further instructions from the programme administration.</p></article></div>
-    <div class="notice"><strong>Programme status and disclosure:</strong> AllConnect is an independently operated student-support initiative and is not a Federal or State Government agency, nor is it affiliated with NELFUND. Applications are subject to eligibility assessment, verification, available programme funds and the applicable award terms. Submission does not by itself constitute approval or a guarantee of payment. No applicant should pay an individual to influence an application.</div>
+  <div class="container section"><h2>A clear and accountable support process</h2><p class="lead">Applicants pay their institution first, submit proof of tuition payment, and proceed through administrative review before any approved reimbursement is disbursed.</p>
+    <div class="cards"><article class="info-card"><h3>01. Applicant registration</h3><p>Create an account using an active email address and retain your login credentials securely.</p></article><article class="info-card"><h3>02. Submit your details and receipt</h3><p>Provide accurate student, bank-account and identity details, then upload your official tuition receipt in the applicant dashboard.</p></article><article class="info-card"><h3>03. Verification and disbursement</h3><p>Our administration reviews your information and receipt. Approved support is paid to the verified bank account, subject to eligibility and available funds.</p></article></div>
+    <div class="notice"><strong>Important programme notice:</strong> AllConnect Student Support Initiative is an independent private initiative. It is NOT a government agency and is NOT affiliated with NELFUND. Tuition support of up to ₦115,000 is subject to eligibility assessment, receipt verification, programme terms and available funds. Submitting an application does not guarantee approval or payment. Do not pay any individual to influence your application.</div>
   </div>
+  <div class="container"><div class="ad-slot landing-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="landing-ad-content"></div></div></div>
 </section>
 
 <section class="view" id="login-view"><div class="container auth-wrap"><div class="auth-card">
@@ -487,7 +498,7 @@ body{background:#f8fafc;color:#1f2937}
 
 <section class="view" id="student-details-view">
   <div class="container details-shell">
-    <div class="student-ad-slot details-ad-slot" aria-label="Advertisement"><span>Advertisement</span></div>
+    
     <div class="details-intro">
       <span class="eyebrow">ALLCONNECT STUDENT SUPPORT PROGRAMME</span>
       <h1 id="details-page-heading">Complete your applicant record</h1>
@@ -520,20 +531,21 @@ body{background:#f8fafc;color:#1f2937}
 </section>
 
 <section class="view" id="dashboard-view"><div class="container dash-shell">
-  <div class="student-ad-slot" aria-label="Advertisement"><span>Advertisement</span></div><div class="dash-layout">
+  <div class="dash-layout">
     <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
     <div class="main-dash">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
-      <section class="student-welcome"><span class="eyebrow">STUDENT DASHBOARD</span><h1>Applicant dashboard: <span id="welcome-heading">Student</span></h1><p>Official programme updates, application status and administrative instructions.</p></section>
+      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your tuition-support application, receipt verification and disbursement progress.</p></section>
+      <section class="application-progress" aria-label="Application progress"><div class="progress-step" data-progress-step="1"><span>1</span><div><strong>Profile Submitted</strong><small>Applicant record</small></div></div><i></i><div class="progress-step" data-progress-step="2"><span>2</span><div><strong>Receipt Uploaded</strong><small>Tuition evidence</small></div></div><i></i><div class="progress-step" data-progress-step="3"><span>3</span><div><strong>Under Review</strong><small>Administrative check</small></div></div><i></i><div class="progress-step" data-progress-step="4"><span>4</span><div><strong>Disbursed</strong><small>Payment completed</small></div></div></section>
       <section class="deadline-countdown-card" aria-live="polite">
         <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
         <div class="countdown-units"><div><strong id="countdown-days">—</strong><small>Days</small></div><div><strong id="countdown-hours">—</strong><small>Hours</small></div><div><strong id="countdown-minutes">—</strong><small>Minutes</small></div></div>
       </section>
       <section class="allocation-card">
-        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">CONFIRMED PROGRAMME SUPPORT AMOUNT</span><span class="allocation-tag">Subject to verification</span></div>
+        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">PROGRAMME SUPPORT ALLOCATION</span><span class="allocation-tag">Up to · Subject to approval</span></div>
         <strong class="allocation-amount">₦115,000</strong>
-        <p>The confirmed programme support amount is ₦115,000 per eligible applicant. This amount is not a payment already made; disbursement follows the programme verification and approval process.</p>
-        <div class="allocation-lock"><span>🔒</span><div><strong>Withdrawal is not yet available</strong><small>After paying your school fees, submit your official receipt for admin verification. Withdrawal can only be enabled after verification and confirmation that funds are available.</small></div></div>
+        <p>Maximum tuition reimbursement/support available to eligible applicants. The final approved amount depends on tuition evidence, programme assessment and available funds; it is not money already paid.</p>
+        <div class="allocation-lock"><span>🔒</span><div><strong>Disbursement is subject to verification</strong><small>Upload your tuition receipt. The payout request remains locked until the receipt is verified and an administrator confirms that funds have been allocated.</small></div></div>
       </section>
       <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
       <div class="msg" id="dashboard-msg" role="status"></div>
@@ -542,9 +554,9 @@ body{background:#f8fafc;color:#1f2937}
       <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
         <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Submit your official tuition payment receipt for administrative verification and await the outcome of the review.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
         <div class="receipt-step-list">
-          <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Pay your institution through its official payment channel.</small></div></div>
-          <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>PDF, JPG or PNG. Maximum file size: 10 MB.</small></div></div>
-          <div class="receipt-step"><span>3</span><div><strong>Admin verification</strong><small>Withdrawal is considered only after the receipt is verified and funds are made available.</small></div></div>
+          <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Complete payment through your institution’s official payment channel and retain the receipt.</small></div></div>
+          <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>Upload a clear PDF, JPG or PNG file. Maximum file size: 10 MB.</small></div></div>
+          <div class="receipt-step"><span>3</span><div><strong>Administrative verification</strong><small>Our team reviews the receipt. Payout access opens only after verification and confirmation that programme funds are allocated.</small></div></div>
         </div>
         <div class="receipt-upload-area" id="receipt-upload-area">
           <label for="school-fee-receipt">Choose official school-fee receipt</label>
@@ -554,18 +566,19 @@ body{background:#f8fafc;color:#1f2937}
         <div class="receipt-current" id="receipt-current" style="display:none"></div>
         <div class="msg" id="receipt-msg" role="status"></div>
         <div class="withdrawal-request-area" id="withdrawal-request-area">
-          <div><small>STUDENT SUPPORT ALLOCATION</small><strong>₦115,000</strong><p id="withdrawal-explanation">Withdrawal is locked until your receipt is verified and an admin confirms funds are available.</p></div>
-          <button class="btn btn-primary" id="request-withdrawal-btn" type="button" disabled>Withdrawal locked</button>
+          <div><small>APPROVED TUITION SUPPORT</small><strong>Up to ₦115,000</strong><p id="withdrawal-explanation">Request payout remains locked until your receipt is verified and an administrator confirms that funds have been allocated.</p></div>
+          <button class="btn btn-primary" id="request-withdrawal-btn" type="button" disabled>Request payout · Locked</button>
         </div>
         <div class="withdrawal-request-status" id="withdrawal-request-status" style="display:none"></div>
         <p class="receipt-disclaimer">Receipt verification does not itself mean money has been transferred. Any payout is recorded by the administrators after they confirm funds and complete payment.</p>
       </section>
-      <div class="panel" id="settings-panel" style="display:none"><h2>Account settings</h2><p class="muted">Change your account password securely.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted">This application does not request BVN, bank account number, or bank name. Never share your password, OTP, or banking PIN.</p></div>
+      <div class="panel" id="settings-panel" style="display:none"><h2>Account settings</h2><p class="muted">Change your account password securely.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted"><strong>Bank-Grade Privacy:</strong> Your NIN and bank details are protected by encrypted connections, platform-level storage encryption and strict access controls. They are used strictly for identity verification and approved tuition-support disbursement. AllConnect will NEVER request your BVN, ATM card details, or banking PIN. Never share your password or OTP.</p></div>
     </div>
   </div>
+  <div class="ad-slot dashboard-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="dashboard-ad-content"></div></div>
 </div></section>
 
-<section class="view" id="admin-view"><div class="container dash-shell">
+<template id="admin-dashboard-template"><section class="view" id="admin-view"><div class="container dash-shell">
   <div class="dash-heading"><div><span class="eyebrow">Administration</span><h1>Admin dashboard</h1><p class="muted" id="admin-account-email"></p></div><div class="top-actions"><button class="btn btn-outline" id="admin-refresh" type="button">Refresh</button><button class="btn btn-primary" id="admin-logout" type="button">Log out</button></div></div>
   <div class="deadline-notice admin-deadline" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
   <div class="stat-grid"><div class="stat-card"><small>Total applications</small><strong id="admin-total">0</strong></div><div class="stat-card"><small>Pending</small><strong id="admin-pending">0</strong></div><div class="stat-card"><small>Reviewed / decided</small><strong id="admin-reviewed">0</strong></div></div>
@@ -586,8 +599,10 @@ body{background:#f8fafc;color:#1f2937}
   <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Tuition receipt verification and disbursement authorisation</h2><p class="muted">Review submitted evidence and authorise disbursement only after verification and confirmation of available programme funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
   <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Disbursement requests</h2><p class="muted">Review applicant bank details and record the outcome only after the transfer has been completed.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
   <div class="notice"><strong>Admin security:</strong> This page checks the signed-in account's role in Supabase. Database Row Level Security remains responsible for protecting records. Do not share admin passwords or OTP codes.</div>
-</div></section>
+</div></section></template>
 
+<section class="view" id="confirmation-view"><div class="container confirmation-shell"><div class="confirmation-card"><div class="confirmation-mark">✓</div><span class="eyebrow">APPLICATION RECEIVED</span><h1>Your application has been submitted.</h1><p>Your information has been received for administrative review. Keep your application reference for future enquiries.</p><div class="confirmation-reference"><small>APPLICATION TRACKING ID</small><strong id="confirmation-tracking-id">Generating…</strong></div><div class="ad-slot confirmation-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="confirmation-ad-content"></div></div><button class="btn btn-primary" id="confirmation-dashboard-btn" type="button">Continue to student dashboard</button></div></div></section>
+<section class="view" id="privacy-view"><div class="container privacy-shell"><span class="eyebrow">ALLCONNECT STUDENT SUPPORT INITIATIVE</span><h1>Privacy Policy</h1><p class="muted">Last updated: 28 November 2026</p><h2>Information we collect</h2><p>We collect applicant details such as name, institution, matriculation number, course, state of origin, bank account details, NIN and tuition payment receipts where required to administer the student-support programme.</p><h2>How information is used</h2><p>Information is used for applicant administration, identity and eligibility checks, receipt verification, communication about application status and approved tuition-support disbursement.</p><h2>Access and protection</h2><p>Applicant records are stored in access-controlled systems. Database policies restrict students to their own records and authorised administrators to records needed for programme administration. Do not share your password, OTP, BVN, ATM card details or banking PIN.</p><h2>Sharing and retention</h2><p>Information is not sold. It may be accessed by authorised service providers where needed to operate the portal, or disclosed where required by law. Records are retained only as long as reasonably necessary for programme administration, legal and audit obligations.</p><h2>Your choices and support</h2><p>Contact <a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> for privacy-related questions or requests.</p><p><strong>Programme disclosure:</strong> AllConnect is an independent private initiative, not a government agency and not affiliated with NELFUND.</p><button class="btn btn-outline" id="privacy-back-home" type="button">Back to website</button></div></section>
 </main>
-<footer class="footer"><div class="container footer-inner"><span>© <span id="year"></span> Student Loan Found</span><span>Independent private initiative · Privacy-conscious student portal</span></div></footer>
+<footer class="footer"><div class="container footer-inner"><span>© 2026 AllConnect Student Support Initiative</span><span><a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> · <a href="#" id="privacy-link">Privacy Policy</a></span><span>Independent private initiative · Not a government agency or affiliated with NELFUND.</span></div></footer>
 </body></html>
