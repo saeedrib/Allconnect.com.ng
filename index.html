@@ -1385,11 +1385,13 @@ async function loadAdminReceiptReviews(applications) {
       <td><strong>${escapeHTML(p.full_name || "Student")}</strong><small>${escapeHTML(app.tracking_id || "")}</small></td>
       <td>${escapeHTML(app.institution_name || "—")}<small>${escapeHTML(app.student_id || "—")}</small></td>
       <td>${link}<small>${r ? new Date(r.uploaded_at).toLocaleString() : ""}</small></td>
-      <td>${r ? `<div class="admin-receipt-actions"><select id="receipt-status-${escapeHTML(r.id)}">${options}</select><input type="text" id="receipt-note-${escapeHTML(r.id)}" maxlength="500" placeholder="Admin note" value="${escapeHTML(r.admin_note || "")}"><label><input type="checkbox" id="withdraw-enabled-${escapeHTML(app.id)}" ${checked} ${disabled}> Enable withdrawal</label><small>Only enable after confirming funds are available.</small><button class="btn btn-primary receipt-review-save" data-app-id="${escapeHTML(app.id)}" data-receipt-id="${escapeHTML(r.id)}" type="button">Save review</button></div>` : '<small>Waiting for student upload</small>'}</td>
+      <td>${r ? `<div class="admin-receipt-actions"><select id="receipt-status-${escapeHTML(r.id)}">${options}</select><input type="text" id="receipt-note-${escapeHTML(r.id)}" maxlength="500" placeholder="Admin note" value="${escapeHTML(r.admin_note || "")}"><label><input type="checkbox" id="withdraw-enabled-${escapeHTML(app.id)}" ${checked} ${disabled}> Enable withdrawal</label><small>Only enable after confirming funds are available.</small><button class="btn btn-primary receipt-direct-approve" data-app-id="${escapeHTML(app.id)}" data-receipt-id="${escapeHTML(r.id)}" type="button">Approve receipt</button><button class="btn btn-outline receipt-direct-reject" data-app-id="${escapeHTML(app.id)}" data-receipt-id="${escapeHTML(r.id)}" type="button">Reject</button><button class="btn btn-outline receipt-review-save" data-app-id="${escapeHTML(app.id)}" data-receipt-id="${escapeHTML(r.id)}" type="button">Save status</button></div>` : '<small>Waiting for student upload</small>'}</td>
     </tr>`;
   }));
   box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Institution / Matric</th><th>Receipt file</th><th>Review &amp; withdrawal control</th></tr></thead><tbody>' + receiptRows.join("") + '</tbody></table></div>';
   box.querySelectorAll(".receipt-review-save").forEach(btn => btn.addEventListener("click", () => saveReceiptReview(btn.dataset.appId, btn.dataset.receiptId, btn)));
+  box.querySelectorAll(".receipt-direct-approve").forEach(btn => btn.addEventListener("click", () => { $("receipt-status-"+btn.dataset.receiptId).value="verified"; saveReceiptReview(btn.dataset.appId,btn.dataset.receiptId,btn); }));
+  box.querySelectorAll(".receipt-direct-reject").forEach(btn => btn.addEventListener("click", () => { $("receipt-status-"+btn.dataset.receiptId).value="rejected"; saveReceiptReview(btn.dataset.appId,btn.dataset.receiptId,btn); }));
 }
 
 async function saveReceiptReview(applicationId, receiptId, button) {
@@ -1786,7 +1788,7 @@ async function handleDocumentUpload() {
     });
     if (insertError) { await supabase.storage.from("loan-documents").remove([path]); throw insertError; }
     $("supporting-document-file").value = "";
-    showMessage("document-msg", "Your document has been submitted successfully and is awaiting administrative assessment.", "success");
+    showMessage("document-msg", "Your document has been received and is pending administrative assessment.", "success");
     await loadStudentDocuments({ id: applicationId });
   } catch (err) { showMessage("document-msg", "Document upload failed: " + (err.message || "Please try again.")); }
   finally { button.disabled = false; button.textContent = "Upload document securely"; }
@@ -2155,9 +2157,9 @@ document.addEventListener("DOMContentLoaded", init);
 <section class="view" id="home-view">
   <div class="hero"><div class="container hero-grid">
     <div><span class="eyebrow">AllConnect Student Support Programme</span>
-      <h1>Empowering Nigerian Students Through <span style="color:var(--green)">Direct Tuition Support.</span></h1>
-      <p>Apply for up to ₦115,000 in verified tuition support. Simple registration, transparent review, and direct bank disbursement.</p>
-      <div class="hero-actions"><button class="btn btn-primary" id="hero-register">Start your application</button><button class="btn btn-outline" id="hero-login">Student sign in</button></div>
+      <h1>Supporting Eligible Nigerian Students Through <span style="color:var(--green)">Direct Tuition Support.</span></h1>
+      <p>Eligible applicants may apply for tuition support of up to ₦115,000. Applications are assessed through a documented registration, verification and review process. Approved payments are subject to programme eligibility, verification and available funds.</p>
+      <div class="hero-actions"><button class="btn btn-primary" id="hero-register">Begin registration</button><button class="btn btn-outline" id="hero-login">Applicant sign in</button></div>
     </div>
     <aside class="trust-card"><div class="shield">✓</div><h3>Applicant information</h3><p class="muted">Eligible applicants can request tuition reimbursement support after paying their school fees and submitting valid proof of payment for review.</p>
       <ul class="trust-list"><li>Up to ₦115,000 in tuition support</li><li>Access-controlled applicant records</li><li>Receipt verification before disbursement</li><li>Application tracking and review updates</li></ul>
