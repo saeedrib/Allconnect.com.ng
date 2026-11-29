@@ -680,6 +680,50 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
  #dashboard-view .allocation-card{padding:18px}
  #dashboard-view .panel h2{font-size:19px}
 }
+ 
+/* Mobile-first student portal layout inspired by the supplied reference */
+.student-dashboard-active>.topbar,
+.student-dashboard-active>.global-top-ad-space{display:none!important}
+#dashboard-view{background:#f5f7f9!important;color:#202b36}
+#dashboard-view .dash-shell{width:min(1040px,94%);padding:14px 0 calc(104px + env(safe-area-inset-bottom))}
+#dashboard-view .student-portal-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 2px 16px}
+#dashboard-view .student-portal-brand{display:flex;align-items:center;gap:9px;color:#172b3b;text-decoration:none}
+#dashboard-view .student-portal-logo{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#087b55;color:#fff;font-size:25px;font-weight:900;font-style:italic}
+#dashboard-view .student-portal-brand strong{display:block;font-size:17px;line-height:1.1;font-weight:850}
+#dashboard-view .student-portal-brand small{display:block;margin-top:3px;color:#718096;font-size:9px;line-height:1.2}
+#dashboard-view .student-portal-actions{display:flex;align-items:center;gap:15px;color:#263746;font-size:21px}
+#dashboard-view .student-portal-avatar{width:31px;height:31px;border:1.5px solid #64748b;border-radius:50%;display:grid;place-items:center;font-size:19px}
+#dashboard-view .student-portal-bell{font-size:21px}
+#dashboard-view .dash-layout{display:block!important}
+#dashboard-view .main-dash{width:100%;max-width:760px;margin:0 auto;padding-bottom:8px}
+#dashboard-view .deadline-notice{border:1px solid #d9e9e1;background:#f0faf4;color:#176b45;border-radius:12px}
+#dashboard-view .application-progress{background:#fff;border:1px solid #e8edf0;border-radius:15px;box-shadow:0 3px 12px rgba(15,23,42,.035)}
+#dashboard-view .deadline-countdown-card,#dashboard-view .allocation-card,#dashboard-view .student-summary-card,#dashboard-view .panel{background:#fff;border:1px solid #e7ecef;border-radius:16px;box-shadow:0 4px 16px rgba(15,23,42,.045)}
+#dashboard-view .allocation-amount{color:#087b55}
+#dashboard-view .student-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:99999!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%!important;max-width:none!important;margin:0!important;padding:8px max(14px,calc((100% - 760px)/2)) calc(8px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.98)!important;border:1px solid #e6ebef!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;box-shadow:0 -5px 22px rgba(15,23,42,.09)!important;backdrop-filter:blur(14px)}
+#dashboard-view .student-bottom-nav .side-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:53px!important;margin:0!important;padding:6px 4px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#657487!important;font-size:11px!important;font-weight:800!important}
+#dashboard-view .student-bottom-nav .side-item span{font-size:20px!important;line-height:1.1}
+#dashboard-view .student-bottom-nav .side-item.active{background:#e8f7ef!important;color:#087b55!important}
+#dashboard-view .dashboard-ad-slot{margin-bottom:10px}
+@media(min-width:761px){
+ #dashboard-view .dash-shell{padding-top:22px}
+ #dashboard-view .student-bottom-nav{left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%);width:min(540px,calc(100% - 36px))!important;padding:8px 14px!important;border:1px solid #e6ebef!important;border-radius:18px!important}
+ #dashboard-view .student-bottom-nav .side-item{flex-direction:row!important;gap:8px!important}
+ #dashboard-view .student-bottom-nav .side-item span{font-size:17px!important}
+}
+@media(max-width:620px){
+ #dashboard-view .dash-shell{width:93%;padding-top:10px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+ #dashboard-view .student-portal-header{padding:5px 1px 13px}
+ #dashboard-view .student-portal-brand strong{font-size:16px}
+ #dashboard-view .application-progress{padding:12px 8px}
+ #dashboard-view .progress-step{flex-direction:column;text-align:center;gap:5px;min-width:0}
+ #dashboard-view .progress-step strong{font-size:9px}
+ #dashboard-view .progress-step small{display:none}
+ #dashboard-view .application-progress>i{min-width:5px}
+ #dashboard-view .countdown-units{gap:5px}
+ #dashboard-view .countdown-units>div{min-width:43px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js?v=20261129-five-small-fixes"></script>
@@ -797,6 +841,10 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 </section>
 
 <section class="view" id="dashboard-view"><div class="container dash-shell">
+  <header class="student-portal-header">
+    <a class="student-portal-brand" href="#" id="student-brand-home" aria-label="AllConnect home"><span class="student-portal-logo">A</span><span><strong>AllConnect</strong><small>Student Support Initiative</small></span></a>
+    <div class="student-portal-actions" aria-label="Student account"><span class="student-portal-avatar" aria-hidden="true">♙</span><span class="student-portal-bell" aria-hidden="true">♧</span></div>
+  </header>
   <div class="dash-layout">
     <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
     <div class="main-dash">
