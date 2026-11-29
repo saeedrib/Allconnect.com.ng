@@ -1025,6 +1025,23 @@ body{background:#F8FAFC!important;color:#172b3a!important}
 #dashboard-view [data-dashboard-section="home"].dashboard-tab-active{display:flex!important;flex-direction:column!important;gap:13px!important}
 #dashboard-view .student-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:100000!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100vw!important;max-width:none!important;margin:0!important;padding:8px 18px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.98)!important;border:1px solid #e5e9ed!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;box-shadow:0 -5px 22px rgba(15,23,42,.09)!important}
 #dashboard-view .dash-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+
+/* Final: submitted-document confirmation and clearly accessible admin review panels */
+#dashboard-view #settings-panel{display:none!important}
+#dashboard-view [data-dashboard-section="settings"].dashboard-tab-active{display:block!important}
+#dashboard-view #document-review-panel{display:block!important}
+#dashboard-view #student-document-list{display:grid;gap:10px}
+.student-document-status-card{display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid #dce7e1;border-radius:13px;background:#f8fcf9}
+.student-document-status-icon{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#e3f4ea;color:#08764f;font-weight:900}
+.student-document-status-card>div{min-width:0;flex:1}
+.student-document-status-card>div strong{display:block;text-transform:capitalize;color:#243b32;font-size:13px}
+.student-document-status-card>div small{display:block;color:#6b7b74;font-size:11px;margin-top:3px}
+.student-document-admin-note{flex-basis:100%;width:100%;margin:4px 0 0;color:#66766f;font-size:12px}
+.admin-review-nav{position:sticky;top:0;z-index:15;display:flex;gap:8px;overflow-x:auto;padding:10px;margin:14px 0;background:#f8fafc;border:1px solid #e1e8e4;border-radius:13px}
+.admin-review-nav a{flex:0 0 auto;padding:9px 12px;border-radius:9px;background:#e9f4ee;color:#0b6e4f;text-decoration:none;font-size:12px;font-weight:750}
+#admin-view .admin-review-panel{display:block!important;visibility:visible!important;opacity:1!important;margin:16px 0!important;scroll-margin-top:76px}
+#admin-view #admin-bank-verifications,#admin-view #admin-nin-verifications,#admin-view #admin-documents,#admin-view #admin-receipts,#admin-view #admin-withdrawals{display:block!important;min-height:40px}
+@media(max-width:650px){.admin-review-nav{top:0}.student-document-status-card{align-items:flex-start;flex-wrap:wrap}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1205,7 +1222,7 @@ async function loadAdminDashboard() {
         const p = row.personal_details || {};
         const id = escapeHTML(row.id);
         const status = String(row.status || "pending") === "declined" ? "rejected" : String(row.status || "pending");
-        const statusOptions = [["pending","Pending"],["under_review","Under review"],["approved","Approved"],["declined","Rejected"]];
+        const statusOptions = [["pending","Pending"],["under_review","Under review"],["declined","Rejected"]];
         const options = statusOptions.map(([v,label]) => `<option value="${v}" ${(status===v || (v==="declined" && status==="rejected"))?"selected":""}>${label}</option>`).join("");
         const searchText = [p.full_name,row.user_id,row.institution_name,row.course_of_study,row.student_id,p.state_of_origin,row.tracking_id].join(" ").toLowerCase();
         return `<tr class="admin-app-row" data-search="${escapeHTML(searchText)}" data-status="${escapeHTML(status)}"><td><strong>${escapeHTML(p.full_name || "—")}</strong><small>${escapeHTML(row.user_id || "")}</small></td><td>${escapeHTML(row.institution_name || "—")}<small>${escapeHTML(row.course_of_study || "—")}</small></td><td>${escapeHTML(row.student_id || "—")}</td><td>${escapeHTML(p.state_of_origin || "—")}</td><td>${escapeHTML(row.tracking_id || "—")}</td><td><select class="admin-status" id="status-${id}">${options}</select></td><td><button class="btn btn-primary admin-save" data-id="${id}" type="button">Save</button></td></tr>`;
@@ -1735,12 +1752,9 @@ async function loadStudentDocuments(application) {
   if (error) { box.innerHTML = '<div class="empty">Could not load document status: ' + escapeHTML(error.message) + '</div>'; return; }
   if (!documents?.length) { box.innerHTML = '<p class="muted">No supporting document has been uploaded for this application yet.</p>'; return; }
   const rows = await Promise.all(documents.map(async doc => {
-    const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(doc.storage_path, 900);
-    const link = signed?.signedUrl ? ' · <a href="' + escapeHTML(signed.signedUrl) + '" target="_blank" rel="noopener">View file</a>' : "";
-    const label = doc.status.charAt(0).toUpperCase() + doc.status.slice(1);
-    return '<div class="receipt-current"><strong>' + escapeHTML(doc.document_type.replaceAll("_"," ")) + '</strong> · ' + escapeHTML(doc.original_filename) +
-      '<br><span class="receipt-status-pill ' + escapeHTML(doc.status) + '">' + escapeHTML(label) + '</span>' + link +
-      (doc.admin_note ? '<br><strong>Admin note:</strong> ' + escapeHTML(doc.admin_note) : "") + '<br><small>' + new Date(doc.uploaded_at).toLocaleString() + '</small></div>';
+    const label = doc.status === "approved" ? "Approved" : doc.status === "rejected" ? "Rejected" : "Submitted — awaiting assessment";
+    const pillClass = doc.status === "approved" ? "verified" : doc.status === "rejected" ? "rejected" : "pending";
+    return '<div class="student-document-status-card"><span class="student-document-status-icon">✓</span><div><strong>' + escapeHTML(doc.document_type.replaceAll("_"," ")) + '</strong><small>Submission received · ' + new Date(doc.uploaded_at).toLocaleDateString("en-GB") + '</small></div><span class="receipt-status-pill ' + pillClass + '">' + label + '</span>' + (doc.admin_note ? '<p class="student-document-admin-note">Administrative note: ' + escapeHTML(doc.admin_note) + '</p>' : '') + '</div>';
   }));
   box.innerHTML = rows.join("");
 }
@@ -1764,7 +1778,7 @@ async function handleDocumentUpload() {
     });
     if (insertError) { await supabase.storage.from("loan-documents").remove([path]); throw insertError; }
     $("supporting-document-file").value = "";
-    showMessage("document-msg", "Document uploaded. It is waiting for admin approval.", "success");
+    showMessage("document-msg", "Your document has been submitted successfully and is awaiting administrative assessment.", "success");
     await loadStudentDocuments({ id: applicationId });
   } catch (err) { showMessage("document-msg", "Document upload failed: " + (err.message || "Please try again.")); }
   finally { button.disabled = false; button.textContent = "Upload document securely"; }
@@ -2313,7 +2327,8 @@ document.addEventListener("DOMContentLoaded", init);
   <div class="dash-heading"><div><span class="eyebrow">Administration</span><h1>Admin dashboard</h1><p class="muted" id="admin-account-email"></p></div><div class="top-actions"><button class="btn btn-outline" id="admin-refresh" type="button">Refresh</button><button class="btn btn-primary" id="admin-logout" type="button">Log out</button></div></div>
   <div class="deadline-notice admin-deadline" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
   <div class="stat-grid admin-stat-grid"><div class="stat-card"><small>Total applications</small><strong id="admin-total">0</strong></div><div class="stat-card"><small>Pending</small><strong id="admin-pending">0</strong></div><div class="stat-card"><small>Verified / approved</small><strong id="admin-verified">0</strong></div><div class="stat-card"><small>Disbursed</small><strong id="admin-disbursed">0</strong></div></div>
-  <div class="admin-filter-bar"><label class="admin-search-wrap"><span>Search students</span><input id="admin-search" type="search" placeholder="Name, institution, matric or tracking ID"></label><label class="admin-filter-wrap"><span>Filter status</span><select id="admin-status-filter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="under_review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="declined">Declined</option></select></label></div>
+  <nav class="admin-review-nav" aria-label="Administrative review sections"><a href="#admin-applications">Applications</a><a href="#admin-bank-panel">Bank verification</a><a href="#admin-nin-panel">NIN verification</a><a href="#admin-documents-panel">Supporting documents</a><a href="#admin-receipts-panel">Tuition receipts</a><a href="#admin-withdrawals-panel">Disbursement</a></nav>
+  <div class="admin-filter-bar"><label class="admin-search-wrap"><span>Search students</span><input id="admin-search" type="search" placeholder="Name, institution, matric or tracking ID"></label><label class="admin-filter-wrap"><span>Filter status</span><select id="admin-status-filter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="under_review">Under review</option><option value="rejected">Rejected</option><option value="declined">Declined</option></select></label></div>
   <div class="msg" id="admin-msg" role="status"></div>
   
   <div class="bulk-toolbar">
@@ -2328,13 +2343,13 @@ document.addEventListener("DOMContentLoaded", init);
 
   <div class="panel"><div class="panel-head"><div><h2>Applicant records and assessment</h2><p class="muted">Review submitted records and record the appropriate assessment outcome.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
 
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Bank account verification</h2><p class="muted">Review bank details separately. Only an authorised administrator can mark them verified or rejected.</p></div></div><div id="admin-bank-verifications"><div class="empty">Loading bank verification…</div></div></div>
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>NIN verification</h2><p class="muted">Review NIN details separately from bank details. Decisions are saved independently.</p></div></div><div id="admin-nin-verifications"><div class="empty">Loading NIN verification…</div></div></div>
+  <div class="panel admin-review-panel" id="admin-bank-panel"><div class="panel-head"><div><h2>Bank account verification</h2><p class="muted">Review bank details separately. Only an authorised administrator can mark them verified or rejected.</p></div></div><div id="admin-bank-verifications"><div class="empty">Loading bank verification…</div></div></div>
+  <div class="panel admin-review-panel" id="admin-nin-panel"><div class="panel-head"><div><h2>National Identification Number (NIN) verification</h2><p class="muted">Review NIN details separately from bank details. Decisions are saved independently.</p></div></div><div id="admin-nin-verifications"><div class="empty">Loading NIN verification…</div></div></div>
 
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Supporting document approval</h2><p class="muted">Approve or reject every document uploaded by students. Students can see the decision in their dashboard.</p></div></div><div id="admin-documents"><div class="empty">Loading document reviews…</div></div></div>
+  <div class="panel admin-review-panel" id="admin-documents-panel"><div class="panel-head"><div><h2>Supporting document assessment</h2><p class="muted">Approve or reject every document uploaded by students. Students can see the decision in their dashboard.</p></div></div><div id="admin-documents"><div class="empty">Loading document reviews…</div></div></div>
 
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Tuition receipt verification and disbursement authorisation</h2><p class="muted">Review submitted evidence and authorise disbursement only after verification and confirmation of available programme funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
-  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Disbursement requests</h2><p class="muted">Review applicant bank details and record the outcome only after the transfer has been completed.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
+  <div class="panel admin-review-panel" id="admin-receipts-panel"><div class="panel-head"><div><h2>School-fee receipt assessment</h2><p class="muted">Review submitted evidence and authorise disbursement only after verification and confirmation of available programme funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
+  <div class="panel admin-review-panel" id="admin-withdrawals-panel"><div class="panel-head"><div><h2>Disbursement administration</h2><p class="muted">Review applicant bank details and record the outcome only after the transfer has been completed.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
   <div class="notice"><strong>Admin security:</strong> This page checks the signed-in account's role in Supabase. Database Row Level Security remains responsible for protecting records. Do not share admin passwords or OTP codes.</div>
 </div></section></template>
 
