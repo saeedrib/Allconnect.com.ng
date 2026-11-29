@@ -416,7 +416,8 @@ function setDashboardTab(tab) {
   // Show one complete dashboard page at a time.
   const selected = tab === "overview" ? "home" : tab === "application" ? "details" : "settings";
   document.querySelectorAll("#dashboard-view [data-dashboard-section]").forEach(section => {
-    section.style.display = section.dataset.dashboardSection === selected ? "" : "none";
+    section.classList.toggle("dashboard-tab-active", section.dataset.dashboardSection === selected);
+    section.setAttribute("aria-hidden", section.dataset.dashboardSection === selected ? "false" : "true");
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
