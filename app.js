@@ -768,8 +768,8 @@ async function handleApplication(event) {
       student_id: studentId,
       course_of_study: course,
       tracking_id: trackingId,
-      personal_details: { full_name: fullName, email, phone_number: phone, state_of_origin: state },
-      education_details: { institution_name: institution, student_id: studentId, course_of_study: course, current_level: currentLevel }
+      personal_details: { ...(currentApplicationRecord?.personal_details || {}), full_name: fullName, email, phone_number: phone, state_of_origin: state },
+      education_details: { ...(currentApplicationRecord?.education_details || {}), institution_name: institution, student_id: studentId, course_of_study: course, current_level: currentLevel }
     };
     let applicationId = existingApplicationId;
     let newlyCreatedApplication = false;
