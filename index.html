@@ -724,6 +724,16 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
  #dashboard-view .countdown-units>div{min-width:43px}
 }
 
+ 
+.verification-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.verification-status-card{display:flex;flex-direction:column;gap:9px;padding:15px;border:1px solid #e6ece9;border-radius:14px;background:#fbfdfc}
+.verification-status-card strong{font-size:14px;color:#253746}
+.verification-status-card small{color:#64748b;line-height:1.45}
+.admin-verification-actions{display:grid;gap:8px;min-width:180px}
+.admin-verification-actions select,.admin-verification-actions input{width:100%;min-width:0}
+.admin-verification-actions .btn{width:100%}
+@media(max-width:620px){.verification-status-grid{grid-template-columns:1fr}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js?v=20261129-five-small-fixes"></script>
@@ -868,6 +878,14 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       <div data-dashboard-section="details">
       <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Review the personal and education details saved with your application.</p></div></div><div class="details-grid" id="application-details"></div></div>
 
+      <section class="panel" id="identity-verification-panel" style="display:none">
+        <div class="panel-head"><div><h2>Bank &amp; NIN Verification</h2><p class="muted">Your bank account and NIN are reviewed separately by the AllConnect administration team.</p></div></div>
+        <div class="verification-status-grid">
+          <div class="verification-status-card"><strong>Bank Verification</strong><span class="receipt-status-pill pending" id="student-bank-verification-status">Pending</span><small id="student-bank-verification-note">Awaiting admin review.</small></div>
+          <div class="verification-status-card"><strong>NIN Verification</strong><span class="receipt-status-pill pending" id="student-nin-verification-status">Pending</span><small id="student-nin-verification-note">Awaiting admin review.</small></div>
+        </div>
+      </section>
+
       <section class="panel receipt-workflow-panel" id="document-review-panel" style="display:none">
         <div class="panel-head"><div><h2>Supporting documents</h2><p class="muted">Submit any requested supporting document and follow its review status here.</p></div></div>
         <div class="receipt-upload-area">
@@ -926,6 +944,9 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
   </div>
 
   <div class="panel"><div class="panel-head"><div><h2>Applicant records and assessment</h2><p class="muted">Review submitted records and record the appropriate assessment outcome.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
+
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Bank account verification</h2><p class="muted">Review bank details separately. Only an authorised administrator can mark them verified or rejected.</p></div></div><div id="admin-bank-verifications"><div class="empty">Loading bank verification…</div></div></div>
+  <div class="panel admin-review-panel"><div class="panel-head"><div><h2>NIN verification</h2><p class="muted">Review NIN details separately from bank details. Decisions are saved independently.</p></div></div><div id="admin-nin-verifications"><div class="empty">Loading NIN verification…</div></div></div>
 
   <div class="panel admin-review-panel"><div class="panel-head"><div><h2>Supporting document approval</h2><p class="muted">Approve or reject every document uploaded by students. Students can see the decision in their dashboard.</p></div></div><div id="admin-documents"><div class="empty">Loading document reviews…</div></div></div>
 
