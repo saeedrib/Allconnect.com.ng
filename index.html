@@ -734,9 +734,69 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 .admin-verification-actions .btn{width:100%}
 @media(max-width:620px){.verification-status-grid{grid-template-columns:1fr}}
 
+
+/* AllConnect student portal: final mobile-first visual refresh */
+#dashboard-view{background:#f5f7f9!important;color:#1f2937!important;padding-bottom:0!important}
+#dashboard-view .dash-shell{width:min(760px,100%)!important;margin:0 auto!important;padding:12px 15px calc(112px + env(safe-area-inset-bottom))!important}
+#dashboard-view .student-portal-header{min-height:58px;padding:4px 2px 13px!important;margin-bottom:12px;border-bottom:1px solid #e8edf0}
+#dashboard-view .student-portal-logo{background:transparent!important;color:#078454!important;border-radius:0!important;font-size:33px!important;width:35px!important;height:38px!important}
+#dashboard-view .student-portal-brand strong{font-size:17px!important;color:#172b3b!important}
+#dashboard-view .student-portal-brand small{font-size:9px!important;color:#64748b!important}
+#dashboard-view .student-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:100000!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;width:100%!important;margin:0!important;padding:8px 18px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.98)!important;border:1px solid #e5e9ed!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;box-shadow:0 -5px 22px rgba(15,23,42,.09)!important}
+#dashboard-view .student-bottom-nav .side-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:57px!important;margin:0!important;padding:5px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#687587!important;font-size:11px!important;font-weight:750!important}
+#dashboard-view .student-bottom-nav .nav-icon{font-size:20px!important;line-height:1.1!important}
+#dashboard-view .student-bottom-nav .side-item b{font-size:11px!important;font-weight:750!important}
+#dashboard-view .student-bottom-nav .side-item.active{background:#e9f7ef!important;color:#087b55!important}
+#dashboard-view [data-dashboard-section="home"]{display:flex;flex-direction:column;gap:14px}
+#dashboard-view .deadline-notice,#dashboard-view .student-welcome{display:none!important}
+#dashboard-view .application-progress{order:1!important;display:flex!important;align-items:center!important;gap:5px!important;margin:0!important;padding:16px 10px!important;background:#fff!important;border:1px solid #e7ecef!important;border-radius:16px!important;box-shadow:0 3px 14px rgba(15,23,42,.045)!important}
+#dashboard-view .application-progress .progress-step{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-align:center!important}
+#dashboard-view .application-progress .progress-step>span{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;border-radius:50%!important;background:#e8edf1!important;color:#657487!important;font-size:12px!important;font-weight:800!important}
+#dashboard-view .application-progress .progress-step strong{display:block!important;color:#273746!important;font-size:10px!important;line-height:1.2!important}
+#dashboard-view .application-progress .progress-step small{display:block!important;color:#8994a2!important;font-size:9px!important;line-height:1.2!important}
+#dashboard-view .application-progress>i{display:block!important;flex:0 0 13px!important;height:2px!important;background:#dce5e1!important;margin:0!important}
+#dashboard-view .allocation-card{order:2!important;margin:0!important;padding:17px!important;background:#fff!important;border:1px solid #e6ece9!important;border-radius:16px!important;box-shadow:0 4px 15px rgba(15,23,42,.045)!important}
+#dashboard-view .allocation-label{color:#475569!important;font-size:11px!important;font-weight:800!important;letter-spacing:.06em!important}
+#dashboard-view .allocation-amount{display:block!important;margin:8px 0!important;color:#087b55!important;font-size:26px!important;font-weight:850!important}
+#dashboard-view .allocation-card>p{margin:5px 0 12px!important;color:#64748b!important;font-size:12px!important;line-height:1.5!important}
+#dashboard-view .allocation-lock{padding:11px!important;border-radius:11px!important;background:#f1faf5!important;border:1px solid #d8eee1!important}
+#dashboard-view .deadline-countdown-card{order:3!important;display:flex!important;flex-direction:column!important;gap:14px!important;margin:0!important;padding:17px!important;background:#fff!important;border:1px solid #e7ecef!important;border-radius:16px!important;box-shadow:0 4px 15px rgba(15,23,42,.04)!important}
+#dashboard-view .countdown-kicker{font-size:10px!important;font-weight:850!important;letter-spacing:.09em!important;color:#64748b!important}
+#dashboard-view .deadline-countdown-card h2{margin:6px 0!important;color:#1f2937!important;font-size:20px!important}
+#dashboard-view .deadline-countdown-card p{margin:0!important;color:#64748b!important;font-size:12px!important}
+#dashboard-view .countdown-units{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:9px!important}
+#dashboard-view .countdown-units>div{padding:10px 5px!important;border-radius:12px!important;background:#f7faf8!important;text-align:center!important}
+#dashboard-view .countdown-units strong{display:block!important;color:#087b55!important;font-size:22px!important}
+#dashboard-view .countdown-units small{color:#64748b!important;font-size:10px!important}
+#dashboard-view #receipt-wallet-panel{order:4!important;display:block;margin:0!important;padding:17px!important;background:#fff!important;border:1px solid #e7ecef!important;border-radius:16px!important;box-shadow:0 4px 15px rgba(15,23,42,.045)!important}
+#dashboard-view #receipt-wallet-panel .panel-head h2{font-size:16px!important;color:#1f2937!important}
+#dashboard-view #receipt-wallet-panel .receipt-step-list{display:none!important}
+#dashboard-view #receipt-wallet-panel .receipt-upload-area{display:grid!important;gap:10px!important;padding:12px!important;border:1px dashed #cbd8d1!important;border-radius:13px!important;background:#fbfdfc!important}
+#dashboard-view #receipt-wallet-panel input[type=file]{width:100%!important;max-width:100%!important;font-size:12px!important}
+#dashboard-view #receipt-wallet-panel .btn{min-height:44px!important;border-radius:10px!important}
+#dashboard-view .student-summary-card{order:5!important;margin:0!important;padding:15px!important;background:#fff!important;border:1px solid #e7ecef!important;border-radius:15px!important;box-shadow:0 4px 15px rgba(15,23,42,.04)!important}
+#dashboard-view .main-dash{max-width:760px!important;padding-bottom:8px!important}
+#dashboard-view #application-status-panel{display:block!important;margin:0 0 14px!important}
+#dashboard-view #identity-verification-panel,#dashboard-view #document-review-panel{display:block!important;margin:0 0 14px!important}
+#dashboard-view #application-status-panel .details-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#dashboard-view #application-status-panel .detail{padding:12px!important;border:1px solid #edf0f2!important;border-radius:11px!important;background:#fbfcfd!important}
+#dashboard-view #identity-verification-panel .verification-status-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+#dashboard-view #identity-verification-panel .verification-status-card{padding:13px!important;border:1px solid #e8efeb!important;border-radius:13px!important;background:#fbfdfc!important}
+#dashboard-view #settings-panel{margin:0!important;padding:18px!important;border-radius:16px!important}
+#dashboard-view #settings-panel .settings-logout{width:100%!important;margin-top:16px!important}
+@media(max-width:560px){
+ #dashboard-view .dash-shell{width:100%!important;padding:10px 13px calc(110px + env(safe-area-inset-bottom))!important}
+ #dashboard-view .application-progress{padding:13px 6px!important;gap:3px!important}
+ #dashboard-view .application-progress>i{flex-basis:8px!important}
+ #dashboard-view .application-progress .progress-step strong{font-size:9px!important}
+ #dashboard-view .application-progress .progress-step small{font-size:8px!important}
+ #dashboard-view #application-status-panel .details-grid{grid-template-columns:1fr!important}
+ #dashboard-view #identity-verification-panel .verification-status-grid{grid-template-columns:1fr!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="./app.js?v=20261129-five-small-fixes"></script>
+<script defer src="./app.js?v=20261129-dashboard-refresh-2"></script>
 </head>
 <body>
 <nav class="topbar">
@@ -856,7 +916,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
     <div class="student-portal-actions" aria-label="Student account"><span class="student-portal-avatar" aria-hidden="true">♙</span><span class="student-portal-bell" aria-hidden="true">♧</span></div>
   </header>
   <div class="dash-layout">
-    <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
+    <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span class="nav-icon">⌂</span><b>Home</b></button><button class="side-item" id="menu-application" type="button"><span class="nav-icon">▤</span><b>Details</b></button><button class="side-item" id="menu-settings" type="button"><span class="nav-icon">⚙</span><b>Settings</b></button></nav>
     <div class="main-dash">
       <div data-dashboard-section="home">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
@@ -874,6 +934,27 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       </section>
       <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
       <div class="msg" id="dashboard-msg" role="status"></div>
+      <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
+        <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Upload your official school-fee receipt for verification. Follow the review and payment-request status here.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
+        <div class="receipt-step-list">
+          <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Complete payment through your institution’s official payment channel and retain the receipt.</small></div></div>
+          <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>Upload a clear PDF, JPG or PNG file. Maximum file size: 10 MB.</small></div></div>
+          <div class="receipt-step"><span>3</span><div><strong>Administrative verification</strong><small>Our team reviews the receipt. Payout access opens only after verification and confirmation that programme funds are allocated.</small></div></div>
+        </div>
+        <div class="receipt-upload-area" id="receipt-upload-area">
+          <label for="school-fee-receipt">Choose official school-fee receipt</label>
+          <input id="school-fee-receipt" type="file" accept="application/pdf,image/jpeg,image/png">
+          <button class="btn btn-primary" id="upload-receipt-btn" type="button">Upload receipt securely</button>
+        </div>
+        <div class="receipt-current" id="receipt-current" style="display:none"></div>
+        <div class="msg" id="receipt-msg" role="status"></div>
+        <div class="withdrawal-request-area" id="withdrawal-request-area">
+          <div><small>APPROVED TUITION SUPPORT</small><strong>Up to ₦115,000</strong><p id="withdrawal-explanation">Request payout remains locked until your receipt is verified and an administrator confirms that funds have been allocated.</p></div>
+          <button class="btn btn-primary" id="request-withdrawal-btn" type="button" disabled>Request payout · Locked</button>
+        </div>
+        <div class="withdrawal-request-status" id="withdrawal-request-status" style="display:none"></div>
+        <p class="receipt-disclaimer">Receipt verification does not itself mean money has been transferred. Any payout is recorded by the administrators after they confirm funds and complete payment.</p>
+      </section>
       </div>
       <div data-dashboard-section="details">
       <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Review the personal and education details saved with your application.</p></div></div><div class="details-grid" id="application-details"></div></div>
@@ -899,27 +980,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
         <div id="student-document-list"></div>
       </section>
 
-      <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
-        <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Upload your official school-fee receipt for verification. Follow the review and payment-request status here.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
-        <div class="receipt-step-list">
-          <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Complete payment through your institution’s official payment channel and retain the receipt.</small></div></div>
-          <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>Upload a clear PDF, JPG or PNG file. Maximum file size: 10 MB.</small></div></div>
-          <div class="receipt-step"><span>3</span><div><strong>Administrative verification</strong><small>Our team reviews the receipt. Payout access opens only after verification and confirmation that programme funds are allocated.</small></div></div>
-        </div>
-        <div class="receipt-upload-area" id="receipt-upload-area">
-          <label for="school-fee-receipt">Choose official school-fee receipt</label>
-          <input id="school-fee-receipt" type="file" accept="application/pdf,image/jpeg,image/png">
-          <button class="btn btn-primary" id="upload-receipt-btn" type="button">Upload receipt securely</button>
-        </div>
-        <div class="receipt-current" id="receipt-current" style="display:none"></div>
-        <div class="msg" id="receipt-msg" role="status"></div>
-        <div class="withdrawal-request-area" id="withdrawal-request-area">
-          <div><small>APPROVED TUITION SUPPORT</small><strong>Up to ₦115,000</strong><p id="withdrawal-explanation">Request payout remains locked until your receipt is verified and an administrator confirms that funds have been allocated.</p></div>
-          <button class="btn btn-primary" id="request-withdrawal-btn" type="button" disabled>Request payout · Locked</button>
-        </div>
-        <div class="withdrawal-request-status" id="withdrawal-request-status" style="display:none"></div>
-        <p class="receipt-disclaimer">Receipt verification does not itself mean money has been transferred. Any payout is recorded by the administrators after they confirm funds and complete payment.</p>
-      </section>
+      
       </div>
       <div class="panel" id="settings-panel" data-dashboard-section="settings" style="display:none"><h2>Account settings</h2><p class="muted">Manage your sign-in password and keep your account secure.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted"><strong>Bank-Grade Privacy:</strong> Your NIN and bank details are protected by encrypted connections, platform-level storage encryption and strict access controls. They are used strictly for identity verification and approved tuition-support disbursement. AllConnect will NEVER request your BVN, ATM card details, or banking PIN. Never share your password or OTP.</p><button class="btn btn-outline settings-logout" id="settings-logout" type="button">Log out</button></div>
     </div>
