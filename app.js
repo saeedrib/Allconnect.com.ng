@@ -175,12 +175,67 @@ async function loadAdminDashboard() {
       }).join("") + "</tbody></table></div>";
     box.querySelectorAll(".admin-save").forEach(btn => btn.addEventListener("click", () => updateApplicationStatus(btn.dataset.id, btn)));
   }
+  await loadAdminBankVerifications();
+  await loadAdminNinVerifications();
   await loadAdminDocumentReviews(rows);
   await loadAdminReceiptReviews(rows);
   await loadAdminWithdrawalRequests();
 }
 
 
+async function loadAdminBankVerifications() {
+  const box = $("admin-bank-verifications");
+  if (!box) return;
+  box.innerHTML = '<div class="empty">Loading bank details…</div>';
+  const { data: payouts, error } = await supabase.from("student_payout_details")
+    .select("user_id,account_name,account_number,bank_name,bank_verification_status,bank_admin_note,bank_reviewed_at")
+    .order("created_at", { ascending: false });
+  if (error) { box.innerHTML = '<div class="empty">Bank verification records could not be loaded: ' + escapeHTML(error.message) + '</div>'; return; }
+  if (!payouts?.length) { box.innerHTML = '<div class="empty">No bank details have been submitted yet.</div>'; return; }
+  const { data: profiles } = await supabase.from("profiles").select("id,full_name").in("id", payouts.map(p => p.user_id));
+  const names = new Map((profiles || []).map(p => [p.id,p.full_name]));
+  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Bank details</th><th>Bank decision</th></tr></thead><tbody>' +
+    payouts.map(p => {
+      const id=escapeHTML(p.user_id), status=p.bank_verification_status || "pending";
+      const options=["pending","verified","rejected"].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+({pending:"Pending",verified:"Verified",rejected:"Rejected"}[v])+'</option>').join("");
+      return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.account_name)+'<br>'+escapeHTML(p.bank_name)+'<br>'+escapeHTML(p.account_number)+'</td><td><div class="admin-verification-actions"><select id="bank-verification-'+id+'">'+options+'</select><input id="bank-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.bank_admin_note||"")+'"><button class="btn btn-primary bank-verification-save" data-id="'+id+'" type="button">Save bank decision</button></div></td></tr>';
+    }).join("")+'</tbody></table></div>';
+  box.querySelectorAll(".bank-verification-save").forEach(btn=>btn.addEventListener("click",()=>savePayoutVerification(btn.dataset.id,"bank",btn)));
+}
+async function loadAdminNinVerifications() {
+  const box = $("admin-nin-verifications");
+  if (!box) return;
+  box.innerHTML = '<div class="empty">Loading NIN records…</div>';
+  const { data: payouts, error } = await supabase.from("student_payout_details")
+    .select("user_id,nin,nin_verification_status,nin_admin_note,nin_reviewed_at")
+    .order("created_at", { ascending: false });
+  if (error) { box.innerHTML = '<div class="empty">NIN verification records could not be loaded: ' + escapeHTML(error.message) + '</div>'; return; }
+  if (!payouts?.length) { box.innerHTML = '<div class="empty">No NIN records have been submitted yet.</div>'; return; }
+  const { data: profiles } = await supabase.from("profiles").select("id,full_name").in("id", payouts.map(p => p.user_id));
+  const names = new Map((profiles || []).map(p => [p.id,p.full_name]));
+  box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>NIN</th><th>NIN decision</th></tr></thead><tbody>' +
+    payouts.map(p => {
+      const id=escapeHTML(p.user_id), status=p.nin_verification_status || "pending";
+      const options=["pending","verified","rejected"].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+({pending:"Pending",verified:"Verified",rejected:"Rejected"}[v])+'</option>').join("");
+      return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.nin)+'</td><td><div class="admin-verification-actions"><select id="nin-verification-'+id+'">'+options+'</select><input id="nin-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.nin_admin_note||"")+'"><button class="btn btn-primary nin-verification-save" data-id="'+id+'" type="button">Save NIN decision</button></div></td></tr>';
+    }).join("")+'</tbody></table></div>';
+  box.querySelectorAll(".nin-verification-save").forEach(btn=>btn.addEventListener("click",()=>savePayoutVerification(btn.dataset.id,"nin",btn)));
+}
+async function savePayoutVerification(userId, kind, button) {
+  const status = $(kind+"-verification-"+userId)?.value;
+  const note = $(kind+"-verification-note-"+userId)?.value.trim() || null;
+  if (!["pending","verified","rejected"].includes(status)) return;
+  const now = new Date().toISOString();
+  const update = kind === "bank"
+    ? {bank_verification_status:status,bank_admin_note:note,bank_reviewed_at:status==="pending"?null:now}
+    : {nin_verification_status:status,nin_admin_note:note,nin_reviewed_at:status==="pending"?null:now};
+  button.disabled=true; button.textContent="Saving…";
+  const {error}=await supabase.from("student_payout_details").update(update).eq("user_id",userId);
+  button.disabled=false; button.textContent=kind==="bank"?"Save bank decision":"Save NIN decision";
+  if(error){showMessage("admin-msg",kind.toUpperCase()+" verification update failed: "+error.message);return;}
+  showMessage("admin-msg",kind.toUpperCase()+" verification saved independently.","success");
+  if(kind==="bank") await loadAdminBankVerifications(); else await loadAdminNinVerifications();
+}
 async function loadAdminDocumentReviews(applications) {
   const box = $("admin-documents");
   if (!box) return;
@@ -395,7 +450,7 @@ async function showStudentDetailsForm(application = null, savedPayout = undefine
   if (savedPayout === undefined && currentUser) {
     const { data: payout, error: payoutLoadError } = await supabase
       .from("student_payout_details")
-      .select("account_name,account_number,bank_name,nin")
+      .select("account_name,account_number,bank_name,nin,bank_verification_status,bank_admin_note,nin_verification_status,nin_admin_note")
       .eq("user_id", currentUser.id)
       .maybeSingle();
     if (payoutLoadError) console.warn("Could not load saved payout details:", payoutLoadError.message);
@@ -496,6 +551,20 @@ async function loadApplication() {
   await loadStudentDocuments(data);
   $("application-status-panel").style.display = "none";
   const personal = data.personal_details || {};
+  const identityPanel = $("identity-verification-panel");
+  if (identityPanel) {
+    identityPanel.style.display = "block";
+    const bankStatus = savedPayout.bank_verification_status || "pending";
+    const ninStatus = savedPayout.nin_verification_status || "pending";
+    const bankPill = $("student-bank-verification-status");
+    const ninPill = $("student-nin-verification-status");
+    bankPill.textContent = ({pending:"Pending",verified:"Verified",rejected:"Rejected"}[bankStatus] || "Pending");
+    bankPill.className = "receipt-status-pill " + bankStatus;
+    ninPill.textContent = ({pending:"Pending",verified:"Verified",rejected:"Rejected"}[ninStatus] || "Pending");
+    ninPill.className = "receipt-status-pill " + ninStatus;
+    $("student-bank-verification-note").textContent = savedPayout.bank_admin_note || (bankStatus==="pending" ? "Awaiting admin review." : "Decision recorded by the administration team.");
+    $("student-nin-verification-note").textContent = savedPayout.nin_admin_note || (ninStatus==="pending" ? "Awaiting admin review." : "Decision recorded by the administration team.");
+  }
   const status = statusText(data.status);
   $("stat-application").textContent = "Submitted";
   applyStudentStatusTheme(data.status || "pending");
