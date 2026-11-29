@@ -1107,6 +1107,59 @@ body{background:#F8FAFC!important;color:#172b3a!important}
  #dashboard-view .student-bottom-nav .side-item{font-size:12px!important;min-height:58px!important}
 }
 
+
+/* Final mobile dashboard corrections: concise Details, visible document link, readable type */
+#dashboard-view .dash-shell{padding-top:132px!important}
+#dashboard-view .student-portal-header{margin-bottom:16px!important}
+#dashboard-view .student-portal-brand strong{font-size:20px!important;line-height:1.3!important}
+#dashboard-view .student-portal-brand small{font-size:12px!important}
+#dashboard-view .student-welcome h1{font-size:30px!important;line-height:1.3!important}
+#dashboard-view .student-welcome p{font-size:16px!important;line-height:1.7!important}
+#dashboard-view .progress-step strong{font-size:12px!important;line-height:1.45!important}
+#dashboard-view .allocation-label{font-size:12px!important}
+#dashboard-view .allocation-amount{font-size:32px!important}
+#dashboard-view .allocation-card>p,#dashboard-view .allocation-lock small{font-size:15px!important;line-height:1.75!important}
+#dashboard-view .summary-label{font-size:12px!important}
+#dashboard-view .status-pill,#dashboard-view .submitted-chip{font-size:13px!important}
+#dashboard-view .tracking-row strong{font-size:16px!important}
+#dashboard-view .deadline-countdown-card h2{font-size:23px!important}
+#dashboard-view .deadline-countdown-card p{font-size:15px!important;line-height:1.65!important}
+#dashboard-view .countdown-units strong{font-size:28px!important}
+#dashboard-view .countdown-units small{font-size:13px!important}
+#dashboard-view .panel h2{font-size:22px!important;line-height:1.4!important}
+#dashboard-view .panel p,#dashboard-view .panel .muted{font-size:15px!important;line-height:1.75!important}
+#dashboard-view .panel label{font-size:15px!important}
+#dashboard-view .panel input,#dashboard-view .panel select{font-size:16px!important;min-height:50px!important}
+#dashboard-view .verification-status-card strong{font-size:16px!important}
+#dashboard-view .verification-status-card small{font-size:14px!important;line-height:1.55!important}
+#dashboard-view .receipt-status-pill{font-size:13px!important}
+#dashboard-view #application-status-panel .details-grid{display:none!important}
+#dashboard-view #application-status-panel{display:flex!important;align-items:flex-start!important;gap:15px!important;padding:22px!important}
+#dashboard-view .profile-saved-mark{width:48px!important;height:48px!important;flex-basis:48px!important;font-size:27px!important}
+#dashboard-view .profile-saved-copy h2{font-size:23px!important}
+#dashboard-view .profile-saved-copy p{font-size:15px!important;line-height:1.75!important}
+#dashboard-view .profile-saved-kicker{font-size:12px!important}
+#dashboard-view .profile-saved-status{font-size:13px!important}
+#dashboard-view .student-document-status-card{display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center!important;gap:10px!important;padding:15px!important;border:1px solid #e4ece7!important;border-radius:13px!important;background:#fbfdfc!important}
+#dashboard-view .student-document-status-card strong{font-size:15px!important}
+#dashboard-view .student-document-status-card small{font-size:13px!important}
+#dashboard-view .view-student-document{grid-column:2/-1;display:inline-flex;justify-self:start;align-items:center;min-height:42px;padding:8px 14px;border-radius:10px;background:#e8f6ee;color:#087b55;font-size:14px;font-weight:800;text-decoration:none}
+#dashboard-view .student-document-admin-note{grid-column:1/-1;font-size:14px!important}
+#dashboard-view .student-bottom-nav .side-item{font-size:14px!important;min-height:62px!important}
+#dashboard-view .student-bottom-nav .side-item span{font-size:24px!important}
+#dashboard-view .global-top-ad-space{display:flex!important;height:auto!important;min-height:112px!important;margin:0!important;padding:12px!important;position:relative!important;z-index:0!important;overflow:visible!important}
+#dashboard-view .dash-shell{position:relative!important;z-index:1!important}
+@media(max-width:620px){
+ #dashboard-view .dash-shell{padding:132px 13px calc(120px + env(safe-area-inset-bottom))!important;width:100%!important}
+ #dashboard-view .student-portal-header{padding-top:8px!important;margin-bottom:18px!important}
+ #dashboard-view .progress-step strong{font-size:11px!important}
+ #dashboard-view .profile-saved-copy h2{font-size:20px!important}
+ #dashboard-view .profile-saved-copy p{font-size:14px!important}
+ #dashboard-view .panel h2{font-size:20px!important}
+ #dashboard-view .panel p,#dashboard-view .panel .muted{font-size:14px!important}
+ #dashboard-view .student-bottom-nav .side-item{font-size:13px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1734,22 +1787,9 @@ async function loadApplication() {
   applyStudentStatusTheme(data.status || "pending");
   $("stat-tracking").textContent = data.tracking_id || "—";
   $("tracking-copy").dataset.copy = data.tracking_id || "";
-  const rows = [
-    ["Application reference", data.tracking_id],
-    ["Application status", status],
-    ["Applicant name", personal.full_name || currentUser.user_metadata?.full_name],
-    ["Email address", personal.email || currentUser.email],
-    ["Phone number", personal.phone_number],
-    ["Institution", data.institution_name],
-    ["Student ID / Matric Number", data.student_id],
-    ["Course of study", data.course_of_study],
-    ["Current level", (data.education_details || {}).current_level],
-    ["State of origin", personal.state_of_origin],
-    ["Submitted on", data.submitted_at ? new Date(data.submitted_at).toLocaleString() : "—"]
-  ];
-  $("application-details").innerHTML = rows.map(([label, value]) =>
-    `<div class="detail"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value || "—")}</strong></div>`
-  ).join("");
+  // Details tab confirms receipt of the profile only; never print personal fields here.
+  const detailsBox = $("application-details");
+  if (detailsBox) { detailsBox.innerHTML = ""; detailsBox.hidden = true; }
   setDashboardTab(activeDashboardTab);
   return true;
 }
@@ -1825,9 +1865,12 @@ async function loadStudentDocuments(application) {
   if (error) { box.innerHTML = '<div class="empty">Could not load document status: ' + escapeHTML(error.message) + '</div>'; return; }
   if (!documents?.length) { box.innerHTML = '<p class="muted">No supporting document has been uploaded for this application yet.</p>'; return; }
   const rows = await Promise.all(documents.map(async doc => {
-    const label = doc.status === "approved" ? "Approved" : doc.status === "rejected" ? "Rejected" : "Submitted — awaiting assessment";
+    const label = doc.status === "approved" ? "Approved" : doc.status === "rejected" ? "Rejected" : "Submitted";
     const pillClass = doc.status === "approved" ? "verified" : doc.status === "rejected" ? "rejected" : "pending";
-    return '<div class="student-document-status-card"><span class="student-document-status-icon">✓</span><div><strong>' + escapeHTML(doc.document_type.replaceAll("_"," ")) + '</strong><small>Submission received · ' + new Date(doc.uploaded_at).toLocaleDateString("en-GB") + '</small></div><span class="receipt-status-pill ' + pillClass + '">' + label + '</span>' + (doc.admin_note ? '<p class="student-document-admin-note">Administrative note: ' + escapeHTML(doc.admin_note) + '</p>' : '') + '</div>';
+    let viewLink = "";
+    const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(doc.storage_path, 300);
+    if (signed?.signedUrl) viewLink = '<a class="view-student-document" href="' + escapeHTML(signed.signedUrl) + '" target="_blank" rel="noopener">View your document</a>';
+    return '<div class="student-document-status-card"><span class="student-document-status-icon">✓</span><div><strong>Supporting document</strong><small>Submission received</small></div><span class="receipt-status-pill ' + pillClass + '">' + label + '</span>' + viewLink + (doc.admin_note ? '<p class="student-document-admin-note">Administrative note: ' + escapeHTML(doc.admin_note) + '</p>' : '') + '</div>';
   }));
   box.innerHTML = rows.join("");
 }
