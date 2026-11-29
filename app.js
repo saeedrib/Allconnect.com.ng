@@ -140,6 +140,7 @@ function openStudentDashboard() {
   if (!currentUser) { showView("login"); return; }
   if ($("account-email")) $("account-email").textContent = "";
   $("welcome-heading").textContent = currentUser.user_metadata?.full_name || "Welcome";
+  setDashboardTab("overview");
   activeDashboardTab = "application";
   // Keep the dashboard hidden until the required NIN and bank details are verified.
   $("application-form-panel").style.display = "none";
@@ -345,20 +346,23 @@ async function updateApplicationStatus(id, button) {
   await loadAdminDashboard();
 }
 function setDashboardTab(tab) {
+  const validTabs = ["overview", "application", "settings"];
+  if (!validTabs.includes(tab)) tab = "overview";
   activeDashboardTab = tab;
   const tabs = { overview: "menu-overview", application: "menu-application", settings: "menu-settings" };
-  Object.entries(tabs).forEach(([key, id]) => { const button = $(id); if (button) button.classList.toggle("active", key === tab); });
-  const welcome = document.querySelector("#dashboard-view .student-welcome");
-  const summary = document.querySelector("#dashboard-view .student-summary-card");
-  const message = $("dashboard-msg");
-  const details = $("application-status-panel"), settings = $("settings-panel");
-  const receiptPanel = $("receipt-wallet-panel");
-  if (welcome) welcome.style.display = tab === "settings" ? "none" : "block";
-  if (summary) summary.style.display = tab === "overview" ? "block" : "none";
-  if (message) message.style.display = tab === "settings" ? "none" : "block";
-  if (details) details.style.display = tab === "application" ? "block" : "none";
-  if (receiptPanel) receiptPanel.style.display = tab === "overview" ? "block" : "none";
-  if (settings) settings.style.display = tab === "settings" ? "block" : "none";
+  Object.entries(tabs).forEach(([key, id]) => {
+    const button = $(id);
+    if (button) {
+      button.classList.toggle("active", key === tab);
+      button.setAttribute("aria-current", key === tab ? "page" : "false");
+    }
+  });
+  // Show one complete dashboard page at a time.
+  const selected = tab === "overview" ? "home" : tab === "application" ? "details" : "settings";
+  document.querySelectorAll("#dashboard-view [data-dashboard-section]").forEach(section => {
+    section.style.display = section.dataset.dashboardSection === selected ? "" : "none";
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function showStudentDetailsForm(application = null, savedPayout = undefined, requirePayoutCompletion = false) {
@@ -922,6 +926,7 @@ function init() {
   $("brand-home").addEventListener("click", e => { e.preventDefault(); currentUser ? openDashboard() : showView("home"); });
   $("nav-logout").addEventListener("click", logout);
   if ($("dash-logout")) $("dash-logout").addEventListener("click", logout);
+  if ($("settings-logout")) $("settings-logout").addEventListener("click", logout);
   $("menu-overview").addEventListener("click", () => setDashboardTab("overview"));
   $("menu-application").addEventListener("click", () => setDashboardTab("application"));
   $("menu-settings").addEventListener("click", () => setDashboardTab("settings"));
