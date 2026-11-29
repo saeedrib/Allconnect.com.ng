@@ -140,8 +140,8 @@ function openStudentDashboard() {
   if (!currentUser) { showView("login"); return; }
   if ($("account-email")) $("account-email").textContent = "";
   $("welcome-heading").textContent = currentUser.user_metadata?.full_name || "Welcome";
+  activeDashboardTab = "overview";
   setDashboardTab("overview");
-  activeDashboardTab = "application";
   // Keep the dashboard hidden until the required NIN and bank details are verified.
   $("application-form-panel").style.display = "none";
   $("details-page-heading").textContent = "Checking your saved details…";
