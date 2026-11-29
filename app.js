@@ -110,7 +110,12 @@ function bindAdminControls() {
   view.dataset.bound = "yes";
   $("admin-logout").addEventListener("click", logout);
   $("admin-refresh").addEventListener("click", loadAdminDashboard);
-  view.querySelectorAll(".bulk-status-btn").forEach(button => button.addEventListener("click", () => bulkUpdateApplications(button.dataset.status)));
+  view.querySelectorAll(".bulk-status-btn").forEach(button => button.addEventListener("click", () => {
+    const status = button.dataset.status;
+    if (status === "approved" && !window.confirm("Are you sure? This will approve ALL student applications.")) return;
+    if (status === "rejected" && !window.confirm("Are you sure? This will reject ALL student applications.")) return;
+    bulkUpdateApplications(status, true);
+  }));
 }
 async function routeSignedInUser() {
   if (!currentUser) { $("admin-view")?.remove(); showView("home"); return; }
@@ -306,10 +311,10 @@ async function updateWithdrawalRequest(id, button) {
   await loadAdminWithdrawalRequests();
 }
 
-async function bulkUpdateApplications(status) {
+async function bulkUpdateApplications(status, confirmed = false) {
   const labels = { approved: "APPROVE ALL", under_review: "MOVE ALL TO UNDER REVIEW", rejected: "REJECT ALL", pending: "RESET ALL TO PENDING" };
   const label = labels[status] || status;
-  if (!window.confirm(`Are you sure you want to ${label.toLowerCase()} applications? This changes the status of EVERY application.`)) return;
+  if (!confirmed && !window.confirm(`Are you sure you want to ${label.toLowerCase()} applications? This changes the status of EVERY application.`)) return;
   const buttons = document.querySelectorAll(".bulk-status-btn");
   buttons.forEach(button => button.disabled = true);
   clearMessage("admin-msg");
@@ -355,10 +360,14 @@ function setDashboardTab(tab) {
 
 async function showStudentDetailsForm(application = null) {
   const personal = application?.personal_details || {};
+  const education = application?.education_details || {};
   $("app-full-name").value = personal.full_name || currentUser.user_metadata?.full_name || "";
-  $("app-institution").value = application?.institution_name || "";
-  $("app-student-id").value = application?.student_id || "";
-  $("app-course").value = application?.course_of_study || "";
+  $("app-email").value = currentUser.email || personal.email || "";
+  $("app-phone").value = personal.phone_number || "";
+  $("app-institution").value = application?.institution_name || education.institution_name || "";
+  $("app-student-id").value = application?.student_id || education.student_id || "";
+  $("app-course").value = application?.course_of_study || education.course_of_study || "";
+  $("app-level").value = education.current_level || "";
   $("app-state").value = personal.state_of_origin || "";
   $("app-account-name").value = "";
   $("app-account-number").value = "";
@@ -386,7 +395,7 @@ async function showStudentDetailsForm(application = null) {
   $("details-page-heading").textContent = existing ? "Update your student details" : "Start your student support application";
   $("details-page-copy").textContent = existing
     ? "Review or correct your information below. Your application reference and review status will stay the same."
-    : "Complete these five details to create your student applicant record. You can review them before continuing.";
+    : "Complete the four sections below to create your student applicant record. You can review them before continuing.";
   $("submit-application").textContent = existing ? "Save details and continue" : "Continue to dashboard";
   $("application-form-panel").style.display = "block";
   showView("student-details");
@@ -421,6 +430,13 @@ async function loadApplication() {
   }
 
   currentApplicationRecord = data;
+  if (!data.tracking_id) {
+    const trackingId = await generateApplicationTrackingId();
+    const { error: trackingError } = await supabase.from("loan_applications")
+      .update({ tracking_id: trackingId }).eq("id", data.id).eq("user_id", currentUser.id);
+    if (!trackingError) data.tracking_id = trackingId;
+    else console.warn("Could not assign a tracking ID to the existing application:", trackingError.message);
+  }
   const personalDetails = data.personal_details || {};
   const hasRequiredDetails = Boolean(
     personalDetails.full_name && personalDetails.state_of_origin &&
@@ -449,9 +465,12 @@ async function loadApplication() {
     ["Application reference", data.tracking_id],
     ["Application status", status],
     ["Applicant name", personal.full_name || currentUser.user_metadata?.full_name],
+    ["Email address", personal.email || currentUser.email],
+    ["Phone number", personal.phone_number],
     ["Institution", data.institution_name],
     ["Student ID / Matric Number", data.student_id],
     ["Course of study", data.course_of_study],
+    ["Current level", (data.education_details || {}).current_level],
     ["State of origin", personal.state_of_origin],
     ["Submitted on", data.submitted_at ? new Date(data.submitted_at).toLocaleString() : "—"]
   ];
@@ -681,6 +700,15 @@ async function handlePasswordChange(event) {
   finally { button.disabled = false; button.textContent = "Update password"; }
 }
 
+async function generateApplicationTrackingId() {
+  const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const bytes = new Uint8Array(4);
+  if (window.crypto?.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  const suffix = Array.from(bytes, value => alphabet[value % alphabet.length]).join("");
+  return "AC-2026-" + suffix;
+}
+
 async function handleApplication(event) {
   event.preventDefault();
   if (!currentUser || submitting) return;
@@ -688,9 +716,12 @@ async function handleApplication(event) {
   const form = $("application-form");
   const existingApplicationId = form.dataset.existingApplicationId || "";
   const fullName = $("app-full-name").value.trim();
+  const email = $("app-email").value.trim();
+  const phone = $("app-phone").value.trim();
   const institution = $("app-institution").value.trim();
   const studentId = $("app-student-id").value.trim();
   const course = $("app-course").value.trim();
+  const currentLevel = $("app-level").value;
   const state = $("app-state").value;
   const accountName = $("app-account-name").value.trim();
   const accountNumber = $("app-account-number").value.trim();
@@ -699,8 +730,15 @@ async function handleApplication(event) {
   const consent = $("app-data-consent").checked;
   const messageId = "details-msg";
 
-  if (![fullName, institution, studentId, course, state, accountName, accountNumber, bankName, nin].every(Boolean)) {
-    showMessage(messageId, "Please complete all required fields before continuing."); return;
+  if (![fullName, email, phone, institution, studentId, course, currentLevel, state, accountName, accountNumber, bankName, nin].every(Boolean)) {
+    showMessage(messageId, "Please complete all four sections. Every required field must be filled in."); return;
+  }
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    showMessage(messageId, "Enter a valid phone number with 10 to 15 digits."); return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMessage(messageId, "The email address linked to your account is not valid. Please log in again."); return;
   }
   if (!/^[0-9]{10}$/.test(accountNumber)) {
     showMessage(messageId, "Please enter a valid 10-digit bank account number."); return;
@@ -722,12 +760,16 @@ async function handleApplication(event) {
   button.disabled = true;
   button.textContent = "Saving your details…";
   try {
+    const existingTrackingId = currentApplicationRecord?.tracking_id || "";
+    const trackingId = existingTrackingId || await generateApplicationTrackingId();
+    $("confirmation-tracking-id").textContent = trackingId;
     const details = {
       institution_name: institution,
       student_id: studentId,
       course_of_study: course,
-      personal_details: { full_name: fullName, state_of_origin: state },
-      education_details: { institution_name: institution, student_id: studentId, course_of_study: course }
+      tracking_id: trackingId,
+      personal_details: { full_name: fullName, email, phone_number: phone, state_of_origin: state },
+      education_details: { institution_name: institution, student_id: studentId, course_of_study: course, current_level: currentLevel }
     };
     let applicationId = existingApplicationId;
     let newlyCreatedApplication = false;
@@ -772,10 +814,13 @@ async function handleApplication(event) {
     // Once both the application and payout details are saved, close the form
     // and take every student directly to their dashboard.
     await loadApplication();
-    showView("dashboard");
-    showMessage("dashboard-msg", newlyCreatedApplication
-      ? "Your application has been submitted successfully. Your dashboard is ready."
-      : "Your details have been saved. Your existing tracking reference and application status have been kept.", "success");
+    if (newlyCreatedApplication) {
+      $("confirmation-tracking-id").textContent = trackingId;
+      showView("confirmation");
+    } else {
+      showView("dashboard");
+      showMessage("dashboard-msg", "Your details have been saved. Your existing tracking reference and application status have been kept.", "success");
+    }
   } catch (err) {
     console.error("Applicant details submission failed:", err);
     showMessage(messageId, "We could not save your details. Please check your connection and try again. " + (err.message || ""));
@@ -825,7 +870,7 @@ function init() {
   addPageScrollControls();
   $("app-state").insertAdjacentHTML("beforeend", STATES.map(s => `<option value="${s}">${s}</option>`).join(""));
   updateDeadlineCountdown();
-  setInterval(updateDeadlineCountdown, 60000);
+  setInterval(updateDeadlineCountdown, 1000);
 
   $("nav-login").addEventListener("click", () => showView("login"));
   $("nav-register").addEventListener("click", () => showView("register"));
