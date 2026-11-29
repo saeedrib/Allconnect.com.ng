@@ -1044,6 +1044,69 @@ body{background:#F8FAFC!important;color:#172b3a!important}
 @media(max-width:650px){.admin-review-nav{top:0}.student-document-status-card{align-items:flex-start;flex-wrap:wrap}}
 
 .admin-direct-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.admin-direct-actions .btn{min-height:34px;padding:7px 10px;font-size:11px}.admin-verification-actions{min-width:190px;display:grid;gap:7px}
+
+/* Readability and ad-clearance refinement — November 2026 */
+#dashboard-view .dash-shell{padding-top:22px!important}
+#dashboard-view .student-portal-header{margin-bottom:8px}
+#dashboard-view .student-portal-brand strong{font-size:19px!important}
+#dashboard-view .student-portal-brand small{font-size:11px!important}
+#dashboard-view .student-welcome h1{font-size:clamp(29px,6vw,36px)!important;line-height:1.25!important}
+#dashboard-view .student-welcome p{font-size:15px!important;line-height:1.75!important}
+#dashboard-view .deadline-notice{font-size:14px!important;line-height:1.7!important;padding:15px 17px!important}
+#dashboard-view .progress-step strong{font-size:12px!important;line-height:1.4!important}
+#dashboard-view .progress-step small{font-size:11px!important;line-height:1.45!important}
+#dashboard-view .countdown-kicker,#dashboard-view .allocation-label,#dashboard-view .summary-label{font-size:12px!important;line-height:1.5!important}
+#dashboard-view .deadline-countdown-card h2{font-size:21px!important}
+#dashboard-view .deadline-countdown-card p,#dashboard-view .allocation-card>p{font-size:14px!important;line-height:1.7!important}
+#dashboard-view .countdown-units strong{font-size:25px!important}
+#dashboard-view .countdown-units small{font-size:12px!important}
+#dashboard-view .allocation-amount{font-size:32px!important}
+#dashboard-view .allocation-tag{font-size:11px!important}
+#dashboard-view .allocation-lock strong{font-size:14px!important;line-height:1.5!important}
+#dashboard-view .allocation-lock small{font-size:13px!important;line-height:1.65!important}
+#dashboard-view .summary-status{font-size:18px!important}
+#dashboard-view .submitted-chip{font-size:12px!important}
+#dashboard-view .tracking-row strong,#dashboard-view #stat-tracking{font-size:15px!important}
+#dashboard-view .copy-tracking{font-size:13px!important;padding:9px 13px!important}
+#dashboard-view .panel h2{font-size:21px!important;line-height:1.4!important}
+#dashboard-view .panel .muted{font-size:14px!important;line-height:1.75!important}
+#dashboard-view .panel label{font-size:14px!important;line-height:1.5!important}
+#dashboard-view .panel input,#dashboard-view .panel select{font-size:15px!important;min-height:48px!important}
+#dashboard-view .receipt-status-pill{font-size:12px!important;padding:7px 11px!important}
+#dashboard-view .student-document-status-card strong{font-size:14px!important}
+#dashboard-view .student-document-status-card small{font-size:12px!important;line-height:1.55!important}
+#dashboard-view #settings-panel h2{font-size:21px!important}
+#dashboard-view #settings-panel h3{font-size:17px!important}
+#dashboard-view #settings-panel .muted{font-size:14px!important;line-height:1.75!important}
+#dashboard-view #settings-panel .field label{font-size:14px!important}
+#dashboard-view #settings-panel .field input{font-size:15px!important;min-height:49px!important}
+#dashboard-view .student-bottom-nav .side-item{font-size:13px!important;min-height:60px!important}
+#dashboard-view .student-bottom-nav .side-item span{font-size:22px!important}
+#dashboard-view .profile-saved-panel{display:flex;align-items:flex-start;gap:16px;padding:23px!important;background:linear-gradient(135deg,#fff,#f3fbf6)!important;border-color:#dcefe4!important}
+#dashboard-view .profile-saved-mark{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#dcfce7;color:#087b55;font-size:25px;font-weight:900}
+#dashboard-view .profile-saved-copy{min-width:0}
+#dashboard-view .profile-saved-kicker{display:block;color:#087b55;font-size:11px;font-weight:850;letter-spacing:.08em;line-height:1.5}
+#dashboard-view .profile-saved-copy h2{margin:5px 0 7px!important;font-size:21px!important;color:#173b2e!important}
+#dashboard-view .profile-saved-copy p{margin:0 0 12px!important}
+#dashboard-view .profile-saved-status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:30px;background:#e7f7ed;color:#087b55;font-size:12px;font-weight:800}
+#dashboard-view .profile-saved-status i{width:8px;height:8px;border-radius:50%;background:#10b981}
+#dashboard-view .details-grid[hidden]{display:none!important}
+#dashboard-view .dashboard-ad-slot{position:relative;z-index:1;clear:both;margin:18px auto 20px;max-width:760px;overflow:visible}
+#dashboard-view .main-dash{position:relative;z-index:2}
+.global-top-ad-space{position:relative;z-index:1;min-height:110px;height:auto;padding:12px 10px;overflow:visible}
+@media(max-width:620px){
+ #dashboard-view .dash-shell{padding-top:17px!important}
+ #dashboard-view .student-welcome h1{font-size:28px!important}
+ #dashboard-view .student-welcome p{font-size:14px!important}
+ #dashboard-view .progress-step strong{font-size:10px!important}
+ #dashboard-view .progress-step small{font-size:9px!important}
+ #dashboard-view .allocation-amount{font-size:28px!important}
+ #dashboard-view .profile-saved-panel{gap:12px;padding:18px!important}
+ #dashboard-view .profile-saved-copy h2{font-size:19px!important}
+ #dashboard-view .panel .muted{font-size:13px!important}
+ #dashboard-view .student-bottom-nav .side-item{font-size:12px!important;min-height:58px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -2302,7 +2365,7 @@ document.addEventListener("DOMContentLoaded", init);
       </section>
       </div>
       <div data-dashboard-section="details">
-      <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Profile &amp; Education</h2><p class="muted">Review the personal and education details saved with your application.</p></div></div><div class="details-grid" id="application-details"></div></div>
+      <div class="panel profile-saved-panel" id="application-status-panel" style="display:none"><div class="profile-saved-mark" aria-hidden="true">✓</div><div class="profile-saved-copy"><span class="profile-saved-kicker">PROFILE &amp; APPLICATION DETAILS</span><h2>Your details have been saved</h2><p class="muted">Your submitted profile and education information are securely recorded. You do not need to enter them again unless the administration requests an update.</p><span class="profile-saved-status"><i></i> Submission received</span></div><div class="details-grid" id="application-details" hidden></div></div>
 
       <section class="panel" id="identity-verification-panel" style="display:none">
         <div class="panel-head"><div><h2>Verification Status</h2><p class="muted">Bank and NIN checks are reviewed separately by the AllConnect administration team.</p></div></div>
