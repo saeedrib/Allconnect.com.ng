@@ -560,9 +560,60 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
  #dashboard-view .allocation-amount{font-size:27px}
 }
 
+
+/* Application form: four clear sections and consistent typography */
+.details-card{padding:clamp(18px,3vw,30px)}
+#application-form{display:grid;gap:18px}
+.application-form-section{background:#fbfdff;border:1px solid #e2eaf0;border-radius:16px;padding:20px 21px;margin:0}
+.application-section-heading{display:flex;align-items:center;gap:13px;margin:0 0 12px;padding:0 0 13px;border-bottom:1px solid #e8eef2}
+.application-section-heading>span{flex:0 0 39px;width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:#e8f4ed;color:#176b45;font-size:13px;font-weight:900}
+.application-section-heading h3{margin:0 0 3px;color:#102a43;font-size:17px;line-height:1.35}
+.application-section-heading p{margin:0;color:#718096;font-size:12px;line-height:1.5}
+.application-form-section .form-grid{gap:2px 18px}
+.application-form-section .field{margin:10px 0}
+.application-form-section .field small{display:block;margin-top:6px;color:#718096;line-height:1.5}
+.application-form-section input[readonly]{background:#edf2f7;color:#64748b;cursor:not-allowed}
+#application-form #submit-application{width:100%;min-height:52px;margin-top:0}
+.application-progress{align-items:stretch;gap:13px}
+.application-progress .progress-step{display:flex;align-items:flex-start;gap:9px;min-width:0;line-height:1.45}
+.application-progress .progress-step>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.application-progress .progress-step strong{display:block;line-height:1.4;overflow-wrap:anywhere}
+.application-progress .progress-step small{display:block;line-height:1.5;margin:0}
+.allocation-top{gap:12px;line-height:1.5}
+.allocation-label{display:inline-block;line-height:1.45}
+.allocation-amount{display:block;line-height:1.2;margin:10px 0 7px}
+.withdrawal-request-area>div{display:flex;flex-direction:column;gap:7px;line-height:1.5}
+.withdrawal-request-area small,.withdrawal-request-area strong,.withdrawal-request-area p{display:block;margin:0;line-height:1.5}
+.tracking-row>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.tracking-row .summary-label{display:block;line-height:1.5}
+.tracking-row strong{display:block;line-height:1.4;overflow-wrap:anywhere}
+#dashboard-view .application-progress .progress-step{display:flex;gap:9px}
+#dashboard-view .application-progress .progress-step>div{display:flex;flex-direction:column;gap:4px}
+#dashboard-view .application-progress .progress-step strong,#dashboard-view .application-progress .progress-step small{display:block;line-height:1.45}
+.admin-stat-grid .stat-card,.stat-grid .stat-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.stat-grid .stat-card small{display:block;margin:0;line-height:1.45;font-size:12px}
+.stat-grid .stat-card strong{display:block;margin:0;line-height:1.3;font-size:22px}
+.admin-stat-grid .stat-card{gap:8px}
+.notice{line-height:1.7}
+.notice strong{display:inline-block;margin-right:4px}
+.footer-inner{align-items:center;line-height:1.7}
+.footer-inner span{display:block}
+.privacy-shell h2{margin:25px 0 8px;line-height:1.35}
+.privacy-shell p{line-height:1.75;margin:9px 0 15px}
+@media(max-width:600px){
+ .application-form-section{padding:16px 14px}
+ .application-section-heading h3{font-size:16px}
+ .application-progress{gap:7px}
+ .application-progress .progress-step{gap:6px}
+ .application-progress .progress-step strong{font-size:10px}
+ .application-progress .progress-step small{font-size:9px}
+ .stat-grid .stat-card{gap:6px}
+ .stat-grid .stat-card small{font-size:10px}
+ .stat-grid .stat-card strong{font-size:19px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="./app.js?v=20261128-continue-fix"></script>
+<script defer src="./app.js?v=20261129-four-section-form"></script>
 </head>
 <body>
 <nav class="topbar">
@@ -588,7 +639,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
   </div></div>
   <div class="container section"><h2>A clear and accountable support process</h2><p class="lead">Applicants pay their institution first, submit proof of tuition payment, and proceed through administrative review before any approved reimbursement is disbursed.</p>
     <div class="cards"><article class="info-card"><h3>01. Applicant registration</h3><p>Create an account using an active email address and retain your login credentials securely.</p></article><article class="info-card"><h3>02. Submit your details and receipt</h3><p>Provide accurate student, bank-account and identity details, then upload your official tuition receipt in the applicant dashboard.</p></article><article class="info-card"><h3>03. Verification and disbursement</h3><p>Our administration reviews your information and receipt. Approved support is paid to the verified bank account, subject to eligibility and available funds.</p></article></div>
-    <div class="notice"><strong>Important programme notice:</strong> AllConnect Student Support Initiative is an independent private initiative. It is NOT a government agency and is NOT affiliated with NELFUND. Tuition support of up to ₦115,000 is subject to eligibility assessment, receipt verification, programme terms and available funds. Submitting an application does not guarantee approval or payment. Do not pay any individual to influence your application.</div>
+    <div class="notice"><strong>Important programme notice:</strong> AllConnect Student Support Initiative is an independent private initiative. It is NOT a government agency and is NOT affiliated with NELFUND. Programme registration reference: <strong>SFTR-1234</strong> (this reference is not a government registration or endorsement). Tuition support of up to ₦115,000 is subject to eligibility assessment, receipt verification, programme terms and available funds. Submitting an application does not guarantee approval or payment. Do not pay any individual to influence your application.</div>
   </div>
   <div class="container"><div class="ad-slot landing-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="landing-ad-content"></div></div></div>
 </section>
@@ -623,19 +674,40 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       <div class="details-progress"><span></span></div>
       <div class="msg" id="details-msg" role="status"></div>
 <div class="panel" id="application-form-panel">
-        <form id="application-form"><div class="form-grid">
-          <div class="field"><label for="app-full-name">Full name</label><input id="app-full-name" maxlength="120" autocomplete="name" placeholder="Enter your full name" required><small>Use the name on your student record.</small></div>
-          <div class="field"><label for="app-institution">Institution name</label><input id="app-institution" maxlength="180" placeholder="e.g. Modibbo Adama University" required><small>Enter your university, polytechnic or college.</small></div>
-          <div class="field"><label for="app-student-id">Student ID / Matric number</label><input id="app-student-id" maxlength="100" placeholder="Enter your matriculation number" required></div>
-          <div class="field"><label for="app-course">Course of study</label><input id="app-course" maxlength="160" placeholder="e.g. Computer Science" required></div>
-          <div class="field"><label for="app-state">State of origin</label><select id="app-state" required><option value="">Choose your state</option></select></div>
-          <div class="field"><label for="app-account-name">Bank account name</label><input id="app-account-name" maxlength="120" autocomplete="name" placeholder="Name registered with your bank" required></div>
-          <div class="field"><label for="app-account-number">Bank account number</label><input id="app-account-number" type="text" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit account number" required></div>
-          <div class="field"><label for="app-bank-name">Bank name</label><input id="app-bank-name" maxlength="120" autocomplete="off" placeholder="Enter your bank name" required></div>
-          <div class="field"><label for="app-nin">National Identification Number (NIN)</label><input id="app-nin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="11" pattern="[0-9]{11}" placeholder="11-digit NIN" required></div>
-        </div>
-        <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that these details are accurate and belong to me. I authorise AllConnect to use them for programme administration, identity checks and, where approved, processing student-support payments.</span></label>
-        <button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button></form>
+        <form id="application-form" novalidate>
+          <section class="application-form-section">
+            <div class="application-section-heading"><span>01</span><div><h3>Profile Details</h3><p>Your personal and contact information</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label for="app-full-name">Full Name</label><input id="app-full-name" maxlength="120" autocomplete="name" placeholder="Enter your full name" required></div>
+              <div class="field"><label for="app-email">Email Address</label><input id="app-email" type="email" autocomplete="email" readonly aria-readonly="true" required></div>
+              <div class="field"><label for="app-phone">Phone Number</label><input id="app-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="e.g. 08012345678" required></div>
+              <div class="field"><label for="app-state">State of Origin</label><select id="app-state" required><option value="">Choose your state</option></select></div>
+            </div>
+          </section>
+          <section class="application-form-section">
+            <div class="application-section-heading"><span>02</span><div><h3>Education Details</h3><p>Information about your current studies</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label for="app-institution">Institution Name</label><input id="app-institution" maxlength="180" placeholder="e.g. Modibbo Adama University" required></div>
+              <div class="field"><label for="app-course">Course of Study</label><input id="app-course" maxlength="160" placeholder="e.g. Computer Science" required></div>
+              <div class="field"><label for="app-student-id">Student ID / Matric Number</label><input id="app-student-id" maxlength="100" placeholder="Enter your matriculation number" required></div>
+              <div class="field"><label for="app-level">Current Level</label><select id="app-level" required><option value="">Select current level</option><option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option><option>500 Level</option><option>600 Level</option><option>ND I</option><option>ND II</option><option>HND I</option><option>HND II</option><option>NCE I</option><option>NCE II</option><option>NCE III</option><option>Other</option></select></div>
+            </div>
+          </section>
+          <section class="application-form-section">
+            <div class="application-section-heading"><span>03</span><div><h3>Bank Details</h3><p>Account to be used for approved support payments</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label for="app-bank-name">Bank Name</label><input id="app-bank-name" maxlength="120" autocomplete="off" placeholder="Enter your bank name" required></div>
+              <div class="field"><label for="app-account-number">Account Number</label><input id="app-account-number" type="text" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit account number" required></div>
+              <div class="field"><label for="app-account-name">Account Name</label><input id="app-account-name" maxlength="120" autocomplete="name" placeholder="Name registered with your bank" required></div>
+            </div>
+          </section>
+          <section class="application-form-section">
+            <div class="application-section-heading"><span>04</span><div><h3>NIN Verification</h3><p>Enter your 11-digit National Identification Number</p></div></div>
+            <div class="field"><label for="app-nin">National Identification Number (NIN)</label><input id="app-nin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="11" pattern="[0-9]{11}" placeholder="Enter 11-digit NIN" required><small id="nin-validation-hint">Your NIN must contain exactly 11 digits.</small></div>
+            <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that the information provided is accurate and belongs to me. I authorise its use for programme administration, identity checks and, where approved, processing student-support payments.</span></label>
+          </section>
+          <button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button>
+        </form>
       </div>
       <p class="details-privacy">🔒 Your bank and NIN details are stored separately for programme administration. Do not share your NIN, account details or login credentials publicly. AllConnect does not request your BVN, PIN or bank password.</p>
     </div>
@@ -730,7 +802,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 </div></section></template>
 
 <section class="view" id="confirmation-view"><div class="container confirmation-shell"><div class="confirmation-card"><div class="confirmation-mark">✓</div><span class="eyebrow">APPLICATION RECEIVED</span><h1>Your application has been submitted.</h1><p>Your information has been received for administrative review. Keep your application reference for future enquiries.</p><div class="confirmation-reference"><small>APPLICATION TRACKING ID</small><strong id="confirmation-tracking-id">Generating…</strong></div><div class="ad-slot confirmation-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="confirmation-ad-content"></div></div><button class="btn btn-primary" id="confirmation-dashboard-btn" type="button">Continue to student dashboard</button></div></div></section>
-<section class="view" id="privacy-view"><div class="container privacy-shell"><span class="eyebrow">ALLCONNECT STUDENT SUPPORT INITIATIVE</span><h1>Privacy Policy</h1><p class="muted">Last updated: 28 November 2026</p><h2>Information we collect</h2><p>We collect applicant details such as name, institution, matriculation number, course, state of origin, bank account details, NIN and tuition payment receipts where required to administer the student-support programme.</p><h2>How information is used</h2><p>Information is used for applicant administration, identity and eligibility checks, receipt verification, communication about application status and approved tuition-support disbursement.</p><h2>Access and protection</h2><p>Applicant records are stored in access-controlled systems. Database policies restrict students to their own records and authorised administrators to records needed for programme administration. Do not share your password, OTP, BVN, ATM card details or banking PIN.</p><h2>Sharing and retention</h2><p>Information is not sold. It may be accessed by authorised service providers where needed to operate the portal, or disclosed where required by law. Records are retained only as long as reasonably necessary for programme administration, legal and audit obligations.</p><h2>Your choices and support</h2><p>Contact <a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> for privacy-related questions or requests.</p><p><strong>Programme disclosure:</strong> AllConnect is an independent private initiative, not a government agency and not affiliated with NELFUND.</p><button class="btn btn-outline" id="privacy-back-home" type="button">Back to website</button></div></section>
+<section class="view" id="privacy-view"><div class="container privacy-shell"><span class="eyebrow">ALLCONNECT STUDENT SUPPORT INITIATIVE</span><h1>Privacy Policy</h1><p class="muted">Last updated: 28 November 2026</p><p><strong>Programme registration reference:</strong> SFTR-1234. This is an initiative reference and does not represent government registration or endorsement.</p><h2>Information we collect</h2><p>We collect applicant details such as name, institution, matriculation number, course, state of origin, bank account details, NIN and tuition payment receipts where required to administer the student-support programme.</p><h2>How information is used</h2><p>Information is used for applicant administration, identity and eligibility checks, receipt verification, communication about application status and approved tuition-support disbursement.</p><h2>Access and protection</h2><p>Applicant records are stored in access-controlled systems. Database policies restrict students to their own records and authorised administrators to records needed for programme administration. Do not share your password, OTP, BVN, ATM card details or banking PIN.</p><h2>Sharing and retention</h2><p>Information is not sold. It may be accessed by authorised service providers where needed to operate the portal, or disclosed where required by law. Records are retained only as long as reasonably necessary for programme administration, legal and audit obligations.</p><h2>Your choices and support</h2><p>Contact <a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> for privacy-related questions or requests.</p><p><strong>Programme disclosure:</strong> AllConnect is an independent private initiative, not a government agency and not affiliated with NELFUND.</p><button class="btn btn-outline" id="privacy-back-home" type="button">Back to website</button></div></section>
 </main>
-<footer class="footer"><div class="container footer-inner"><span>© 2026 AllConnect Student Support Initiative</span><span><a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> · <a href="#" id="privacy-link">Privacy Policy</a></span><span>Independent private initiative · Not a government agency or affiliated with NELFUND.</span></div></footer>
+<footer class="footer"><div class="container footer-inner"><span>© 2026 AllConnect Student Support Initiative<br><strong>Programme Registration Reference: SFTR-1234</strong></span><span><a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> · <a href="#" id="privacy-link">Privacy Policy</a></span><span>Independent private initiative · Not a government agency or affiliated with NELFUND.</span></div></footer>
 </body></html>
