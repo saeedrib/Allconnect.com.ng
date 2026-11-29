@@ -18,7 +18,8 @@ function showView(name) {
   const target = $(`${name}-view`);
   if (target) target.style.display = "block";
   document.body.classList.toggle("student-dashboard-active", name === "dashboard");
-  if (name === "home" || name === "dashboard") { loadMonetagInPage(); loadMonetagVignette(); }
+  if (name === "home") { loadMonetagInPage(); loadMonetagVignette(); }
+  else if (name === "dashboard") { loadMonetagInPage(); }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -549,7 +550,7 @@ async function loadApplication() {
   $("application-form-panel").style.display = "none";
   await loadReceiptWorkflow(data);
   await loadStudentDocuments(data);
-  $("application-status-panel").style.display = "none";
+  $("application-status-panel").style.display = "block";
   const personal = data.personal_details || {};
   const identityPanel = $("identity-verification-panel");
   if (identityPanel) {
