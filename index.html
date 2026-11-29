@@ -1018,6 +1018,13 @@ body{background:#F8FAFC!important;color:#172b3a!important}
 #admin-view .admin-review-table select,#admin-view .admin-review-table input[type=text]{font-size:11px!important}
 @media(max-width:600px){#admin-view .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-filter-bar{grid-template-columns:1fr!important}#dashboard-view .dash-shell{padding-left:12px!important;padding-right:12px!important}}
 
+
+/* Final tab isolation + persistent bottom navigation (all screen sizes) */
+#dashboard-view [data-dashboard-section]{display:none!important}
+#dashboard-view [data-dashboard-section].dashboard-tab-active{display:block!important}
+#dashboard-view [data-dashboard-section="home"].dashboard-tab-active{display:flex!important;flex-direction:column!important;gap:13px!important}
+#dashboard-view .student-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:100000!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100vw!important;max-width:none!important;margin:0!important;padding:8px 18px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.98)!important;border:1px solid #e5e9ed!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;box-shadow:0 -5px 22px rgba(15,23,42,.09)!important}
+#dashboard-view .dash-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1043,6 +1050,7 @@ function showView(name) {
   const target = $(`${name}-view`);
   if (target) target.style.display = "block";
   document.body.classList.toggle("student-dashboard-active", name === "dashboard");
+  if (name === "dashboard") setDashboardTab(activeDashboardTab || "overview");
   if (name === "home") { loadMonetagInPage(); loadMonetagVignette(); }
   else if (name === "dashboard") { loadMonetagInPage(); }
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1468,11 +1476,20 @@ function setDashboardTab(tab) {
       button.setAttribute("aria-current", key === tab ? "page" : "false");
     }
   });
-  // Show one complete dashboard page at a time.
+
+  // Hard-isolate the three student pages. Inline !important prevents older
+  // dashboard CSS rules from accidentally exposing another tab's content.
   const selected = tab === "overview" ? "home" : tab === "application" ? "details" : "settings";
   document.querySelectorAll("#dashboard-view [data-dashboard-section]").forEach(section => {
-    section.classList.toggle("dashboard-tab-active", section.dataset.dashboardSection === selected);
-    section.setAttribute("aria-hidden", section.dataset.dashboardSection === selected ? "false" : "true");
+    const active = section.dataset.dashboardSection === selected;
+    section.classList.toggle("dashboard-tab-active", active);
+    section.hidden = !active;
+    section.setAttribute("aria-hidden", active ? "false" : "true");
+    section.style.setProperty("display", active ? (selected === "home" ? "flex" : "block") : "none", "important");
+    if (active && selected === "home") {
+      section.style.setProperty("flex-direction", "column", "important");
+      section.style.setProperty("gap", "13px", "important");
+    }
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
