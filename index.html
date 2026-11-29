@@ -1187,7 +1187,6 @@ async function loadAdminDashboard() {
   const rows = data || [];
   $("admin-total").textContent = String(rows.length);
   $("admin-pending").textContent = String(rows.filter(x => !x.status || x.status === "pending").length);
-  $("admin-reviewed").textContent = String(rows.filter(x => ["under_review","approved","rejected","declined"].includes(x.status)).length);
   $("admin-verified").textContent = String(rows.filter(x => x.status === "approved").length);
   const { data: payoutRows, error: payoutCountError } = await supabase.from("withdrawal_requests").select("id,status");
   $("admin-disbursed").textContent = payoutCountError ? "—" : String((payoutRows || []).filter(x => x.status === "paid").length);
@@ -1216,11 +1215,27 @@ async function loadAdminDashboard() {
     $("admin-search")?.addEventListener("input", applyAdminFilters);
     $("admin-status-filter")?.addEventListener("change", applyAdminFilters);
   }
-  await loadAdminBankVerifications();
-  await loadAdminNinVerifications();
-  await loadAdminDocumentReviews(rows);
-  await loadAdminReceiptReviews(rows);
-  await loadAdminWithdrawalRequests();
+  // Load each admin control panel independently so one panel failure cannot
+  // stop the remaining review controls from appearing.
+  const adminPanels = [
+    ["Bank verification", () => loadAdminBankVerifications()],
+    ["NIN verification", () => loadAdminNinVerifications()],
+    ["Supporting documents", () => loadAdminDocumentReviews(rows)],
+    ["School-fee receipts", () => loadAdminReceiptReviews(rows)],
+    ["Disbursement requests", () => loadAdminWithdrawalRequests()]
+  ];
+  const panelResults = await Promise.all(adminPanels.map(async ([label, load]) => {
+    try { await load(); return { label, ok: true }; }
+    catch (panelError) {
+      console.error(label + " panel failed:", panelError);
+      return { label, ok: false, message: panelError?.message || String(panelError) };
+    }
+  }));
+  const failedPanels = panelResults.filter(result => !result.ok);
+  if (failedPanels.length) {
+    showMessage("admin-msg", "Some admin panels could not load: " +
+      failedPanels.map(result => result.label + " (" + result.message + ")").join("; "));
+  }
 }
 
 
