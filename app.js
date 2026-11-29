@@ -141,7 +141,11 @@ function openStudentDashboard() {
   if ($("account-email")) $("account-email").textContent = "";
   $("welcome-heading").textContent = currentUser.user_metadata?.full_name || "Welcome";
   activeDashboardTab = "application";
-  showView("dashboard");
+  // Keep the dashboard hidden until the required NIN and bank details are verified.
+  $("application-form-panel").style.display = "none";
+  $("details-page-heading").textContent = "Checking your saved details…";
+  $("details-page-copy").textContent = "Please wait while we securely check your application profile.";
+  showView("student-details");
   loadApplication();
 }
 async function loadAdminDashboard() {
@@ -357,7 +361,7 @@ function setDashboardTab(tab) {
   if (settings) settings.style.display = tab === "settings" ? "block" : "none";
 }
 
-async function showStudentDetailsForm(application = null) {
+async function showStudentDetailsForm(application = null, savedPayout = undefined, requirePayoutCompletion = false) {
   const personal = application?.personal_details || {};
   const education = application?.education_details || {};
   $("app-full-name").value = personal.full_name || currentUser.user_metadata?.full_name || "";
@@ -368,9 +372,9 @@ async function showStudentDetailsForm(application = null) {
   $("app-course").value = application?.course_of_study || education.course_of_study || "";
   $("app-level").value = education.current_level || "";
   $("app-state").value = personal.state_of_origin || "";
-  $("app-account-name").value = "";
-  $("app-account-number").value = "";
-  $("app-bank-name").value = "";
+  $("app-account-name").value = savedPayout?.account_name || "";
+  $("app-account-number").value = savedPayout?.account_number || "";
+  $("app-bank-name").value = savedPayout?.bank_name || "";
   const bankSelect = $("app-bank-name");
   const ensureBankOption = value => {
     if (!value || Array.from(bankSelect.options).some(option => option.value === value)) return;
@@ -379,8 +383,9 @@ async function showStudentDetailsForm(application = null) {
     customOption.textContent = value + " (saved account)";
     bankSelect.add(customOption);
   };
-  $("app-nin").value = "";
-  if (currentUser) {
+  $("app-nin").value = savedPayout?.nin || "";
+  if (savedPayout?.bank_name) ensureBankOption(savedPayout.bank_name);
+  if (savedPayout === undefined && currentUser) {
     const { data: payout, error: payoutLoadError } = await supabase
       .from("student_payout_details")
       .select("account_name,account_number,bank_name,nin")
@@ -400,11 +405,13 @@ async function showStudentDetailsForm(application = null) {
   ["app-full-name","app-institution","app-student-id","app-course"].forEach(id => { $(id).readOnly = false; });
   $("app-state").disabled = false;
   $("application-form").dataset.existingApplicationId = application?.id || "";
+  $("application-form").dataset.requiresPayoutCompletion = requirePayoutCompletion ? "yes" : "no";
+  $("legacy-details-notice").style.display = requirePayoutCompletion ? "block" : "none";
   $("details-page-heading").textContent = existing ? "Update your student details" : "Start your student support application";
   $("details-page-copy").textContent = existing
     ? "Review or correct your information below. Your application reference and review status will stay the same."
     : "Complete the four simple sections below to submit your application.";
-  $("submit-application").textContent = existing ? "Save details and continue" : "Continue to dashboard";
+  $("submit-application").textContent = requirePayoutCompletion ? "Save & Continue to Dashboard" : (existing ? "Save details and continue" : "Continue to dashboard");
   $("application-form-panel").style.display = "block";
   showView("student-details");
 }
@@ -413,7 +420,7 @@ async function loadApplication() {
   clearMessage("dashboard-msg");
   const { data, error } = await supabase
     .from("loan_applications")
-    .select("id,tracking_id,status,institution_name,student_id,course_of_study,personal_details,submitted_at,withdrawal_enabled")
+    .select("id,tracking_id,status,institution_name,student_id,course_of_study,personal_details,education_details,submitted_at,withdrawal_enabled")
     .eq("user_id", currentUser.id)
     .order("submitted_at", { ascending: false })
     .limit(1)
@@ -438,6 +445,24 @@ async function loadApplication() {
   }
 
   currentApplicationRecord = data;
+  const { data: savedPayout, error: payoutLookupError } = await supabase
+    .from("student_payout_details")
+    .select("account_name,account_number,bank_name,nin")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (payoutLookupError) {
+    console.warn("Required bank/NIN details could not be checked:", payoutLookupError.message);
+    showView("student-details");
+    $("application-form-panel").style.display = "none";
+    showMessage("details-msg", "We could not verify your saved Bank Details and NIN. Please refresh or contact programme support before accessing your dashboard.");
+    return false;
+  }
+  const missingPayoutFields = ["nin","bank_name","account_number","account_name"]
+    .filter(key => !String(savedPayout?.[key] ?? "").trim());
+  if (missingPayoutFields.length) {
+    await showStudentDetailsForm(data, savedPayout || null, true);
+    return false;
+  }
   if (!data.tracking_id) {
     const trackingId = await generateApplicationTrackingId();
     const { error: trackingError } = await supabase.from("loan_applications")
@@ -451,8 +476,8 @@ async function loadApplication() {
     data.institution_name && data.student_id && data.course_of_study
   );
   if (!hasRequiredDetails) {
-    await showStudentDetailsForm(data);
-    return;
+    await showStudentDetailsForm(data, savedPayout || null, false);
+    return false;
   }
 
   showView("dashboard");
@@ -486,6 +511,7 @@ async function loadApplication() {
     `<div class="detail"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value || "—")}</strong></div>`
   ).join("");
   setDashboardTab(activeDashboardTab);
+  return true;
 }
 
 async function loadReceiptWorkflow(application) {
@@ -723,6 +749,7 @@ async function handleApplication(event) {
   clearMessage("details-msg");
   const form = $("application-form");
   const existingApplicationId = form.dataset.existingApplicationId || "";
+  const completingMissingDetails = form.dataset.requiresPayoutCompletion === "yes";
   const fullName = $("app-full-name").value.trim();
   const email = $("app-email").value.trim();
   const phone = $("app-phone").value.trim();
@@ -821,13 +848,15 @@ async function handleApplication(event) {
 
     // Once both the application and payout details are saved, close the form
     // and take every student directly to their dashboard.
-    await loadApplication();
+    const dashboardReady = await loadApplication();
     if (newlyCreatedApplication) {
       $("confirmation-tracking-id").textContent = trackingId;
       showView("confirmation");
-    } else {
+    } else if (dashboardReady) {
       showView("dashboard");
-      showMessage("dashboard-msg", "Your details have been saved. Your existing tracking reference and application status have been kept.", "success");
+      showMessage("dashboard-msg", completingMissingDetails
+        ? "Welcome back! Your Bank Details and NIN Verification have been saved successfully. You can now access your dashboard."
+        : "Your details have been saved. Your existing tracking reference and application status have been kept.", "success");
     }
   } catch (err) {
     console.error("Applicant details submission failed:", err);
