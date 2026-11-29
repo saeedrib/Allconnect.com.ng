@@ -1042,6 +1042,8 @@ body{background:#F8FAFC!important;color:#172b3a!important}
 #admin-view .admin-review-panel{display:block!important;visibility:visible!important;opacity:1!important;margin:16px 0!important;scroll-margin-top:76px}
 #admin-view #admin-bank-verifications,#admin-view #admin-nin-verifications,#admin-view #admin-documents,#admin-view #admin-receipts,#admin-view #admin-withdrawals{display:block!important;min-height:40px}
 @media(max-width:650px){.admin-review-nav{top:0}.student-document-status-card{align-items:flex-start;flex-wrap:wrap}}
+
+.admin-direct-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.admin-direct-actions .btn{min-height:34px;padding:7px 10px;font-size:11px}.admin-verification-actions{min-width:190px;display:grid;gap:7px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1279,9 +1281,11 @@ async function loadAdminBankVerifications() {
     payouts.map(p => {
       const id=escapeHTML(p.user_id), status=p.bank_verification_status || "pending";
       const options=["pending","verified","rejected"].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+({pending:"Pending",verified:"Verified",rejected:"Rejected"}[v])+'</option>').join("");
-      return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.account_name)+'<br>'+escapeHTML(p.bank_name)+'<br>'+escapeHTML(p.account_number)+'</td><td><div class="admin-verification-actions"><select id="bank-verification-'+id+'">'+options+'</select><input id="bank-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.bank_admin_note||"")+'"><button class="btn btn-primary bank-verification-save" data-id="'+id+'" type="button">Save bank decision</button></div></td></tr>';
+      return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.account_name)+'<br>'+escapeHTML(p.bank_name)+'<br>'+escapeHTML(p.account_number)+'</td><td><div class="admin-verification-actions"><select id="bank-verification-'+id+'">'+options+'</select><input id="bank-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.bank_admin_note||"")+'"><button class="btn btn-primary bank-direct-approve" data-id="'+id+'" type="button">Approve bank</button><button class="btn btn-outline bank-direct-reject" data-id="'+id+'" type="button">Reject</button><button class="btn btn-outline bank-verification-save" data-id="'+id+'" type="button">Save status</button></div></td></tr>';
     }).join("")+'</tbody></table></div>';
   box.querySelectorAll(".bank-verification-save").forEach(btn=>btn.addEventListener("click",()=>savePayoutVerification(btn.dataset.id,"bank",btn)));
+  box.querySelectorAll(".bank-direct-approve").forEach(btn=>btn.addEventListener("click",()=>{ $("bank-verification-"+btn.dataset.id).value="verified"; savePayoutVerification(btn.dataset.id,"bank",btn); }));
+  box.querySelectorAll(".bank-direct-reject").forEach(btn=>btn.addEventListener("click",()=>{ $("bank-verification-"+btn.dataset.id).value="rejected"; savePayoutVerification(btn.dataset.id,"bank",btn); }));
 }
 async function loadAdminNinVerifications() {
   const box = $("admin-nin-verifications");
@@ -1298,9 +1302,11 @@ async function loadAdminNinVerifications() {
     payouts.map(p => {
       const id=escapeHTML(p.user_id), status=p.nin_verification_status || "pending";
       const options=["pending","verified","rejected"].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+({pending:"Pending",verified:"Verified",rejected:"Rejected"}[v])+'</option>').join("");
-      return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.nin)+'</td><td><div class="admin-verification-actions"><select id="nin-verification-'+id+'">'+options+'</select><input id="nin-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.nin_admin_note||"")+'"><button class="btn btn-primary nin-verification-save" data-id="'+id+'" type="button">Save NIN decision</button></div></td></tr>';
+      return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.nin)+'</td><td><div class="admin-verification-actions"><select id="nin-verification-'+id+'">'+options+'</select><input id="nin-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.nin_admin_note||"")+'"><button class="btn btn-primary nin-direct-approve" data-id="'+id+'" type="button">Approve NIN</button><button class="btn btn-outline nin-direct-reject" data-id="'+id+'" type="button">Reject</button><button class="btn btn-outline nin-verification-save" data-id="'+id+'" type="button">Save status</button></div></td></tr>';
     }).join("")+'</tbody></table></div>';
   box.querySelectorAll(".nin-verification-save").forEach(btn=>btn.addEventListener("click",()=>savePayoutVerification(btn.dataset.id,"nin",btn)));
+  box.querySelectorAll(".nin-direct-approve").forEach(btn=>btn.addEventListener("click",()=>{ $("nin-verification-"+btn.dataset.id).value="verified"; savePayoutVerification(btn.dataset.id,"nin",btn); }));
+  box.querySelectorAll(".nin-direct-reject").forEach(btn=>btn.addEventListener("click",()=>{ $("nin-verification-"+btn.dataset.id).value="rejected"; savePayoutVerification(btn.dataset.id,"nin",btn); }));
 }
 async function savePayoutVerification(userId, kind, button) {
   const status = $(kind+"-verification-"+userId)?.value;
@@ -1334,10 +1340,12 @@ async function loadAdminDocumentReviews(applications) {
     return '<tr><td><strong>' + escapeHTML(personal.full_name || doc.user_id) + '</strong><small>' + escapeHTML(application.tracking_id || doc.application_id) + '</small></td><td>' +
       escapeHTML(doc.document_type.replaceAll("_"," ")) + '<small>' + escapeHTML(doc.original_filename) + '</small></td><td>' + link + '<small>' + new Date(doc.uploaded_at).toLocaleString() + '</small></td><td><div class="admin-receipt-actions">' +
       '<select id="document-status-' + escapeHTML(doc.id) + '">' + options + '</select><input id="document-note-' + escapeHTML(doc.id) + '" maxlength="500" placeholder="Admin note" value="' + escapeHTML(doc.admin_note || "") + '">' +
-      '<button class="btn btn-primary document-review-save" data-id="' + escapeHTML(doc.id) + '" type="button">Save review</button></div></td></tr>';
+      '<button class="btn btn-primary document-direct-approve" data-id="' + escapeHTML(doc.id) + '" type="button">Approve document</button><button class="btn btn-outline document-direct-reject" data-id="' + escapeHTML(doc.id) + '" type="button">Reject</button><button class="btn btn-outline document-review-save" data-id="' + escapeHTML(doc.id) + '" type="button">Save status</button></div></td></tr>';
   }));
   box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student / Reference</th><th>Document</th><th>File</th><th>Approval</th></tr></thead><tbody>' + rows.join("") + '</tbody></table></div>';
   box.querySelectorAll(".document-review-save").forEach(btn => btn.addEventListener("click", () => saveDocumentReview(btn.dataset.id, btn)));
+  box.querySelectorAll(".document-direct-approve").forEach(btn => btn.addEventListener("click", () => { $("document-status-"+btn.dataset.id).value="approved"; saveDocumentReview(btn.dataset.id, btn); }));
+  box.querySelectorAll(".document-direct-reject").forEach(btn => btn.addEventListener("click", () => { $("document-status-"+btn.dataset.id).value="rejected"; saveDocumentReview(btn.dataset.id, btn); }));
 }
 async function saveDocumentReview(documentId, button) {
   const status = $("document-status-" + documentId)?.value;
