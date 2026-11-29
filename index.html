@@ -649,6 +649,37 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 #admin-view .stat-card small,#admin-view .stat-card strong{display:block;line-height:1.35;margin:0}
 #admin-view .stat-card strong{margin-top:2px}
 
+
+/* Final AllConnect student portal polish: focused tabs and readable typography */
+#dashboard-view .dash-shell{max-width:1080px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#dashboard-view .main-dash{width:100%;max-width:900px;margin:0 auto}
+#dashboard-view [data-dashboard-section]{animation:allconnect-section-in .22s ease both}
+@keyframes allconnect-section-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#dashboard-view .student-welcome h1{font-size:clamp(27px,5vw,36px);line-height:1.18;letter-spacing:-.8px}
+#dashboard-view .student-welcome p,#dashboard-view .panel .muted{font-size:14px;line-height:1.7;color:#607086}
+#dashboard-view .deadline-notice{font-size:13px;line-height:1.65;padding:13px 16px}
+#dashboard-view .student-summary-card,#dashboard-view .panel,#dashboard-view .allocation-card,#dashboard-view .deadline-countdown-card{border-radius:18px}
+#dashboard-view .panel{padding:clamp(18px,3vw,26px)}
+#dashboard-view .panel h2{font-size:20px;line-height:1.35;letter-spacing:-.35px}
+#dashboard-view .panel p{line-height:1.7}
+#dashboard-view .field label{font-size:13px;line-height:1.45}
+#dashboard-view .field input,#dashboard-view .field select{font-size:15px;min-height:49px}
+#dashboard-view .detail strong{font-size:14px;line-height:1.55}
+#dashboard-view .student-bottom-nav{max-width:900px;margin:0 auto 22px}
+#dashboard-view .student-bottom-nav .side-item{font-size:12px;min-height:52px}
+#dashboard-view .settings-logout{width:100%;margin-top:12px;min-height:48px;border-color:#fecaca;background:#fff7f7;color:#b42332;font-weight:800}
+#dashboard-view .settings-logout:hover{background:#fff0f0}
+.student-dashboard-active #nav-logout{display:none!important}
+@media(max-width:620px){
+ #dashboard-view .dash-shell{width:92%;padding-top:20px}
+ #dashboard-view .student-bottom-nav{margin-bottom:20px;padding:7px;gap:6px}
+ #dashboard-view .student-bottom-nav .side-item{font-size:11px;min-height:50px}
+ #dashboard-view .student-welcome{padding-bottom:16px}
+ #dashboard-view .student-welcome h1{font-size:27px}
+ #dashboard-view .deadline-countdown-card{padding:17px}
+ #dashboard-view .allocation-card{padding:18px}
+ #dashboard-view .panel h2{font-size:19px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js?v=20261129-five-small-fixes"></script>
@@ -769,8 +800,9 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
   <div class="dash-layout">
     <nav class="student-bottom-nav" aria-label="Student navigation"><button class="side-item active" id="menu-overview" type="button"><span>⌂</span>Home</button><button class="side-item" id="menu-application" type="button"><span>▤</span>Details</button><button class="side-item" id="menu-settings" type="button"><span>⚙</span>Settings</button></nav>
     <div class="main-dash">
+      <div data-dashboard-section="home">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
-      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your tuition-support application, receipt verification and disbursement progress.</p><button class="btn btn-primary" id="create-new-application-btn" type="button">✎ Update My Details</button></section>
+      <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>Your student support overview, application updates and next steps.</p><button class="btn btn-primary" id="create-new-application-btn" type="button">✎ Update My Details</button></section>
       <section class="application-progress" aria-label="Application progress"><div class="progress-step" data-progress-step="1"><span>1</span><div><strong>Profile Submitted</strong><small>Applicant record</small></div></div><i></i><div class="progress-step" data-progress-step="2"><span>2</span><div><strong>Receipt Uploaded</strong><small>Tuition evidence</small></div></div><i></i><div class="progress-step" data-progress-step="3"><span>3</span><div><strong>Under Review</strong><small>Administrative check</small></div></div><i></i><div class="progress-step" data-progress-step="4"><span>4</span><div><strong>Disbursed</strong><small>Payment completed</small></div></div></section>
       <section class="deadline-countdown-card" aria-live="polite">
         <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
@@ -784,10 +816,12 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       </section>
       <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section>
       <div class="msg" id="dashboard-msg" role="status"></div>
-      <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Your submitted student information.</p></div></div><div class="details-grid" id="application-details"></div></div>
+      </div>
+      <div data-dashboard-section="details">
+      <div class="panel" id="application-status-panel" style="display:none"><div class="panel-head"><div><h2>Application details</h2><p class="muted">Review the personal and education details saved with your application.</p></div></div><div class="details-grid" id="application-details"></div></div>
 
       <section class="panel receipt-workflow-panel" id="document-review-panel" style="display:none">
-        <div class="panel-head"><div><h2>Supporting documents</h2><p class="muted">Upload the requested document and check its approval status here.</p></div></div>
+        <div class="panel-head"><div><h2>Supporting documents</h2><p class="muted">Submit any requested supporting document and follow its review status here.</p></div></div>
         <div class="receipt-upload-area">
           <label for="supporting-document-type">Document type</label>
           <select id="supporting-document-type"><option value="admission_letter">Admission letter</option><option value="student_id">Student ID card</option><option value="school_fee_invoice">School fee invoice</option><option value="other_supporting_document">Other supporting document</option></select>
@@ -800,7 +834,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
       </section>
 
       <section class="panel receipt-workflow-panel" id="receipt-wallet-panel" style="display:none">
-        <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Submit your official tuition payment receipt for administrative verification and await the outcome of the review.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
+        <div class="panel-head"><div><h2>Tuition payment evidence and disbursement</h2><p class="muted">Upload your official school-fee receipt for verification. Follow the review and payment-request status here.</p></div><span class="receipt-status-pill" id="receipt-status-pill">Not uploaded</span></div>
         <div class="receipt-step-list">
           <div class="receipt-step"><span>1</span><div><strong>Pay your school fees</strong><small>Complete payment through your institution’s official payment channel and retain the receipt.</small></div></div>
           <div class="receipt-step"><span>2</span><div><strong>Upload your receipt</strong><small>Upload a clear PDF, JPG or PNG file. Maximum file size: 10 MB.</small></div></div>
@@ -820,7 +854,8 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
         <div class="withdrawal-request-status" id="withdrawal-request-status" style="display:none"></div>
         <p class="receipt-disclaimer">Receipt verification does not itself mean money has been transferred. Any payout is recorded by the administrators after they confirm funds and complete payment.</p>
       </section>
-      <div class="panel" id="settings-panel" style="display:none"><h2>Account settings</h2><p class="muted">Change your account password securely.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted"><strong>Bank-Grade Privacy:</strong> Your NIN and bank details are protected by encrypted connections, platform-level storage encryption and strict access controls. They are used strictly for identity verification and approved tuition-support disbursement. AllConnect will NEVER request your BVN, ATM card details, or banking PIN. Never share your password or OTP.</p></div>
+      </div>
+      <div class="panel" id="settings-panel" data-dashboard-section="settings" style="display:none"><h2>Account settings</h2><p class="muted">Manage your sign-in password and keep your account secure.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; safety</h3><p class="muted"><strong>Bank-Grade Privacy:</strong> Your NIN and bank details are protected by encrypted connections, platform-level storage encryption and strict access controls. They are used strictly for identity verification and approved tuition-support disbursement. AllConnect will NEVER request your BVN, ATM card details, or banking PIN. Never share your password or OTP.</p><button class="btn btn-outline settings-logout" id="settings-logout" type="button">Log out</button></div>
     </div>
   </div>
   <div class="ad-slot dashboard-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="dashboard-ad-content"></div></div>
