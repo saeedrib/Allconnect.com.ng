@@ -112,8 +112,7 @@ function bindAdminControls() {
   $("admin-refresh").addEventListener("click", loadAdminDashboard);
   view.querySelectorAll(".bulk-status-btn").forEach(button => button.addEventListener("click", () => {
     const status = button.dataset.status;
-    if (status === "approved" && !window.confirm("Are you sure? This will approve ALL student applications.")) return;
-    if (status === "rejected" && !window.confirm("Are you sure? This will reject ALL student applications.")) return;
+    if (!window.confirm("Are you sure you want to update ALL applications?")) return;
     bulkUpdateApplications(status, true);
   }));
 }
@@ -314,7 +313,7 @@ async function updateWithdrawalRequest(id, button) {
 async function bulkUpdateApplications(status, confirmed = false) {
   const labels = { approved: "APPROVE ALL", under_review: "MOVE ALL TO UNDER REVIEW", rejected: "REJECT ALL", pending: "RESET ALL TO PENDING" };
   const label = labels[status] || status;
-  if (!confirmed && !window.confirm(`Are you sure you want to ${label.toLowerCase()} applications? This changes the status of EVERY application.`)) return;
+  if (!confirmed && !window.confirm("Are you sure you want to update ALL applications?")) return;
   const buttons = document.querySelectorAll(".bulk-status-btn");
   buttons.forEach(button => button.disabled = true);
   clearMessage("admin-msg");
@@ -372,6 +371,14 @@ async function showStudentDetailsForm(application = null) {
   $("app-account-name").value = "";
   $("app-account-number").value = "";
   $("app-bank-name").value = "";
+  const bankSelect = $("app-bank-name");
+  const ensureBankOption = value => {
+    if (!value || Array.from(bankSelect.options).some(option => option.value === value)) return;
+    const customOption = document.createElement("option");
+    customOption.value = value;
+    customOption.textContent = value + " (saved account)";
+    bankSelect.add(customOption);
+  };
   $("app-nin").value = "";
   if (currentUser) {
     const { data: payout, error: payoutLoadError } = await supabase
@@ -383,6 +390,7 @@ async function showStudentDetailsForm(application = null) {
     if (payout) {
       $("app-account-name").value = payout.account_name || "";
       $("app-account-number").value = payout.account_number || "";
+      ensureBankOption(payout.bank_name || "");
       $("app-bank-name").value = payout.bank_name || "";
       $("app-nin").value = payout.nin || "";
     }
