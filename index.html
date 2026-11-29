@@ -635,9 +635,23 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 .footer-inner{line-height:1.7}
 @media(max-width:600px){.application-progress .progress-step{gap:7px}.application-progress .progress-step strong{font-size:11px}.application-progress .progress-step small{font-size:10px}}
 
+
+/* Targeted layout fixes: keep labels and supporting text on separate lines */
+.withdrawal-request-area > div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.withdrawal-request-area small{display:block;line-height:1.45;margin:0 0 2px}
+.withdrawal-request-area strong{display:block;line-height:1.25;margin:2px 0 4px}
+.withdrawal-request-area p{display:block;line-height:1.55;margin:0}
+.application-progress .progress-step>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.application-progress .progress-step strong,.application-progress .progress-step small{display:block;line-height:1.35;margin:0;white-space:normal}
+.confirmation-reference small,.confirmation-reference strong{display:block;line-height:1.4}
+.confirmation-reference strong{margin-top:6px}
+#admin-view .stat-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#admin-view .stat-card small,#admin-view .stat-card strong{display:block;line-height:1.35;margin:0}
+#admin-view .stat-card strong{margin-top:2px}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="./app.js?v=20261129-four-section-form"></script>
+<script defer src="./app.js?v=20261129-five-small-fixes"></script>
 </head>
 <body>
 <nav class="topbar">
@@ -723,7 +737,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
               <div class="field"><label for="app-bank-name">Bank Name</label><select id="app-bank-name" autocomplete="off" required>
                 <option value="">Select your bank</option>
                 <optgroup label="Commercial banks">
-                  <option>Access Bank</option><option>Citibank Nigeria</option><option>Ecobank Nigeria</option><option>Fidelity Bank</option><option>First Bank of Nigeria</option><option>First City Monument Bank (FCMB)</option><option>Globus Bank</option><option>Guaranty Trust Bank (GTBank)</option><option>Keystone Bank</option><option>Optimus Bank</option><option>Polaris Bank</option><option>PremiumTrust Bank</option><option>Providus Bank</option><option>Signature Bank</option><option>Stanbic IBTC Bank</option><option>Standard Chartered Bank</option><option>Sterling Bank</option><option>SunTrust Bank</option><option> tajBank</option><option>Union Bank</option><option>United Bank for Africa (UBA)</option><option>Unity Bank</option><option>Wema Bank</option><option>Zenith Bank</option>
+                  <option>Access Bank</option><option>Citibank Nigeria</option><option>Ecobank Nigeria</option><option>Fidelity Bank</option><option>First Bank of Nigeria</option><option>First City Monument Bank (FCMB)</option><option>Globus Bank</option><option>Guaranty Trust Bank (GTBank)</option><option>Keystone Bank</option><option>Optimus Bank</option><option>Polaris Bank</option><option>PremiumTrust Bank</option><option>Providus Bank</option><option>Signature Bank</option><option>Stanbic IBTC Bank</option><option>Standard Chartered Bank</option><option>Sterling Bank</option><option>SunTrust Bank</option><option>Union Bank</option><option>United Bank for Africa (UBA)</option><option>Unity Bank</option><option>Wema Bank</option><option>Zenith Bank</option>
                 </optgroup>
                 <optgroup label="Digital banks and payment providers">
                   <option>Kuda Microfinance Bank</option><option>OPay</option><option>PalmPay</option><option>Moniepoint Microfinance Bank</option><option>FairMoney Microfinance Bank</option><option>Carbon</option><option>VFD Microfinance Bank</option><option>Mintyn</option><option>Rubies</option><option>SmartCash</option><option>9 Payment Service Bank (9PSB)</option><option>Hope Payment Service Bank</option><option>MoneyMaster PSB</option><option>Parallex Bank</option>
