@@ -158,6 +158,38 @@ create policy "Eligible students request withdrawal" on public.withdrawal_reques
 drop policy if exists "Admins process withdrawal requests" on public.withdrawal_requests;
 create policy "Admins process withdrawal requests" on public.withdrawal_requests for update to authenticated using (public.is_current_user_admin()) with check (public.is_current_user_admin());
 
+-- Prevent students from editing admin-only decisions on their own rows.
+create or replace function public.prevent_student_admin_field_changes()
+returns trigger language plpgsql security invoker set search_path=public as $
+begin
+ if not public.is_current_user_admin() then
+  if tg_table_name='loan_applications' then
+   if new.status is distinct from old.status
+    or new.withdrawal_enabled is distinct from old.withdrawal_enabled
+    or new.admin_note is distinct from old.admin_note then
+    raise exception 'Only an AllConnect administrator can change application review or disbursement fields.' using errcode='42501';
+   end if;
+  elsif tg_table_name='student_payout_details' then
+   if new.bank_verification_status is distinct from old.bank_verification_status
+    or new.bank_admin_note is distinct from old.bank_admin_note
+    or new.bank_reviewed_at is distinct from old.bank_reviewed_at
+    or new.nin_verification_status is distinct from old.nin_verification_status
+    or new.nin_admin_note is distinct from old.nin_admin_note
+    or new.nin_reviewed_at is distinct from old.nin_reviewed_at then
+    raise exception 'Only an AllConnect administrator can change Bank or NIN verification.' using errcode='42501';
+   end if;
+  end if;
+ end if;
+ return new;
+end;
+$;
+drop trigger if exists guard_student_application_admin_fields on public.loan_applications;
+create trigger guard_student_application_admin_fields before update on public.loan_applications
+for each row execute function public.prevent_student_admin_field_changes();
+drop trigger if exists guard_student_payout_admin_fields on public.student_payout_details;
+create trigger guard_student_payout_admin_fields before update on public.student_payout_details
+for each row execute function public.prevent_student_admin_field_changes();
+
 -- Private file bucket (PDF/JPG/PNG, 10 MB).
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('loan-documents','loan-documents',false,10485760,array['application/pdf','image/jpeg','image/png'])
