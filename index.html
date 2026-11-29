@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102a43">
 <meta name="monetag" content="fbb4d095c8dd542ad1da5d98204c544d">
-<meta name="description" content="AllConnect Student Support Programme — application, verification and student assistance information.">
+<meta name="description" content="AllConnect Student Support Initiative provides information and applications for student tuition support, eligibility, verification and application tracking.">
 <title>AllConnect Student Support Initiative | Tuition Support</title>
 <style>
 :root{--navy:#102a43;--navy2:#173f5f;--green:#176b45;--green2:#21845a;--ink:#263746;--muted:#718096;--line:#e2e8f0;--bg:#f3f6fa;--white:#fff;--shadow:0 16px 42px rgba(16,42,67,.08)}
@@ -610,6 +610,31 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
  .stat-grid .stat-card small{font-size:10px}
  .stat-grid .stat-card strong{font-size:19px}
 }
+
+/* Final spacing and readable labels */
+.application-progress .progress-step{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.application-progress .progress-step>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.application-progress .progress-step strong,.application-progress .progress-step small{display:block;margin:0;line-height:1.5}
+.application-progress .progress-step strong{margin-bottom:2px}
+.allocation-card .withdrawal-request-area>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.allocation-card .withdrawal-request-area small,.allocation-card .withdrawal-request-area strong,.allocation-card .withdrawal-request-area p{display:block;margin:0;line-height:1.55}
+.allocation-card .withdrawal-request-area strong{margin-top:2px}
+.student-summary-card .summary-top>div{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.student-summary-card .summary-label{display:block;margin:0 0 5px;line-height:1.5;letter-spacing:.04em}
+.student-summary-card .tracking-row>div{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.student-summary-card .tracking-row .summary-label{margin:0}
+.student-summary-card .tracking-row strong{display:block;line-height:1.45;overflow-wrap:anywhere}
+#admin-view .stat-grid .stat-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+#admin-view .stat-grid .stat-card small{display:block;margin:0;line-height:1.5}
+#admin-view .stat-grid .stat-card strong{display:block;margin:0;line-height:1.35}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#application-form .application-form-section .field{gap:7px}
+#application-form .application-form-section .field label{display:block;margin:0 0 7px;line-height:1.5}
+#application-form .application-form-section .field small{display:block;margin-top:7px;line-height:1.5}
+#application-form select{width:100%;min-height:46px}
+.footer-inner{line-height:1.7}
+@media(max-width:600px){.application-progress .progress-step{gap:7px}.application-progress .progress-step strong{font-size:11px}.application-progress .progress-step small{font-size:10px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="./app.js?v=20261129-four-section-form"></script>
@@ -638,7 +663,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
   </div></div>
   <div class="container section"><h2>A clear and accountable support process</h2><p class="lead">Applicants pay their institution first, submit proof of tuition payment, and proceed through administrative review before any approved reimbursement is disbursed.</p>
     <div class="cards"><article class="info-card"><h3>01. Applicant registration</h3><p>Create an account using an active email address and retain your login credentials securely.</p></article><article class="info-card"><h3>02. Submit your details and receipt</h3><p>Provide accurate student, bank-account and identity details, then upload your official tuition receipt in the applicant dashboard.</p></article><article class="info-card"><h3>03. Verification and disbursement</h3><p>Our administration reviews your information and receipt. Approved support is paid to the verified bank account, subject to eligibility and available funds.</p></article></div>
-    <div class="notice"><strong>Important programme notice:</strong> AllConnect Student Support Initiative is an independent private initiative. It is NOT a government agency and is NOT affiliated with NELFUND. Programme registration reference: <strong>SFTR-1234</strong> (this reference is not a government registration or endorsement). Tuition support of up to ₦115,000 is subject to eligibility assessment, receipt verification, programme terms and available funds. Submitting an application does not guarantee approval or payment. Do not pay any individual to influence your application.</div>
+    <div class="notice"><strong>Important programme notice:</strong> AllConnect Student Support Initiative is an independent private initiative. It is NOT a government agency and is NOT affiliated with NELFUND. Programme registration reference: <strong>SFTR-1234</strong>. Tuition support of up to ₦115,000 is subject to eligibility assessment, receipt verification, programme terms and available funds. Submitting an application does not guarantee approval or payment. Do not pay any individual to influence your application.</div>
   </div>
   <div class="container"><div class="ad-slot landing-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="landing-ad-content"></div></div></div>
 </section>
@@ -664,7 +689,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
     <div class="details-intro">
       <span class="eyebrow">ALLCONNECT · STUDENT SUPPORT</span>
       <h1 id="details-page-heading">Start your student support application</h1>
-      <p id="details-page-copy">Complete five simple details to create or update your student application.</p>
+      <p id="details-page-copy">Complete the four simple sections below to submit your application.</p>
       <div class="details-highlight"><span class="details-highlight-icon">✦</span><div><strong>Your next step starts here</strong><small>Clear, simple and secure student information form</small></div></div>
       <div class="details-steps"><span class="step active"><b>1</b> Account created</span><i></i><span class="step active"><b>2</b> Applicant information</span><i></i><span class="step"><b>3</b> Dashboard access</span></div>
     </div>
@@ -695,7 +720,18 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
           <section class="application-form-section">
             <div class="application-section-heading"><span>03</span><div><h3>Bank Details</h3><p>Account to be used for approved support payments</p></div></div>
             <div class="form-grid">
-              <div class="field"><label for="app-bank-name">Bank Name</label><input id="app-bank-name" maxlength="120" autocomplete="off" placeholder="Enter your bank name" required></div>
+              <div class="field"><label for="app-bank-name">Bank Name</label><select id="app-bank-name" autocomplete="off" required>
+                <option value="">Select your bank</option>
+                <optgroup label="Commercial banks">
+                  <option>Access Bank</option><option>Citibank Nigeria</option><option>Ecobank Nigeria</option><option>Fidelity Bank</option><option>First Bank of Nigeria</option><option>First City Monument Bank (FCMB)</option><option>Globus Bank</option><option>Guaranty Trust Bank (GTBank)</option><option>Keystone Bank</option><option>Optimus Bank</option><option>Polaris Bank</option><option>PremiumTrust Bank</option><option>Providus Bank</option><option>Signature Bank</option><option>Stanbic IBTC Bank</option><option>Standard Chartered Bank</option><option>Sterling Bank</option><option>SunTrust Bank</option><option> tajBank</option><option>Union Bank</option><option>United Bank for Africa (UBA)</option><option>Unity Bank</option><option>Wema Bank</option><option>Zenith Bank</option>
+                </optgroup>
+                <optgroup label="Digital banks and payment providers">
+                  <option>Kuda Microfinance Bank</option><option>OPay</option><option>PalmPay</option><option>Moniepoint Microfinance Bank</option><option>FairMoney Microfinance Bank</option><option>Carbon</option><option>VFD Microfinance Bank</option><option>Mintyn</option><option>Rubies</option><option>SmartCash</option><option>9 Payment Service Bank (9PSB)</option><option>Hope Payment Service Bank</option><option>MoneyMaster PSB</option><option>Parallex Bank</option>
+                </optgroup>
+                <optgroup label="Other licensed banks and microfinance banks">
+                  <option>Jaiz Bank</option><option>TajBank</option><option>AB Microfinance Bank</option><option>Accion Microfinance Bank</option><option>Baobab Microfinance Bank</option><option>Fina Trust Microfinance Bank</option><option>Grooming Microfinance Bank</option><option>Infinity Microfinance Bank</option><option>Lotus Bank</option><option>NPF Microfinance Bank</option><option>Page Financials</option><option>Seedvest Microfinance Bank</option><option>Sunbeam Microfinance Bank</option><option>Other / Not listed</option>
+                </optgroup>
+              </select></div>
               <div class="field"><label for="app-account-number">Account Number</label><input id="app-account-number" type="text" inputmode="numeric" autocomplete="off" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit account number" required></div>
               <div class="field"><label for="app-account-name">Account Name</label><input id="app-account-name" maxlength="120" autocomplete="name" placeholder="Name registered with your bank" required></div>
             </div>
@@ -801,7 +837,7 @@ body{background:#F8FAFC;color:#1e293b}.topbar{background:#fff;border-bottom:1px 
 </div></section></template>
 
 <section class="view" id="confirmation-view"><div class="container confirmation-shell"><div class="confirmation-card"><div class="confirmation-mark">✓</div><span class="eyebrow">APPLICATION RECEIVED</span><h1>Your application has been submitted.</h1><p>Your information has been received for administrative review. Keep your application reference for future enquiries.</p><div class="confirmation-reference"><small>APPLICATION TRACKING ID</small><strong id="confirmation-tracking-id">Generating…</strong></div><div class="ad-slot confirmation-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="confirmation-ad-content"></div></div><button class="btn btn-primary" id="confirmation-dashboard-btn" type="button">Continue to student dashboard</button></div></div></section>
-<section class="view" id="privacy-view"><div class="container privacy-shell"><span class="eyebrow">ALLCONNECT STUDENT SUPPORT INITIATIVE</span><h1>Privacy Policy</h1><p class="muted">Last updated: 28 November 2026</p><p><strong>Programme registration reference:</strong> SFTR-1234. This is an initiative reference and does not represent government registration or endorsement.</p><h2>Information we collect</h2><p>We collect applicant details such as name, institution, matriculation number, course, state of origin, bank account details, NIN and tuition payment receipts where required to administer the student-support programme.</p><h2>How information is used</h2><p>Information is used for applicant administration, identity and eligibility checks, receipt verification, communication about application status and approved tuition-support disbursement.</p><h2>Access and protection</h2><p>Applicant records are stored in access-controlled systems. Database policies restrict students to their own records and authorised administrators to records needed for programme administration. Do not share your password, OTP, BVN, ATM card details or banking PIN.</p><h2>Sharing and retention</h2><p>Information is not sold. It may be accessed by authorised service providers where needed to operate the portal, or disclosed where required by law. Records are retained only as long as reasonably necessary for programme administration, legal and audit obligations.</p><h2>Your choices and support</h2><p>Contact <a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> for privacy-related questions or requests.</p><p><strong>Programme disclosure:</strong> AllConnect is an independent private initiative, not a government agency and not affiliated with NELFUND.</p><button class="btn btn-outline" id="privacy-back-home" type="button">Back to website</button></div></section>
+<section class="view" id="privacy-view"><div class="container privacy-shell"><span class="eyebrow">ALLCONNECT STUDENT SUPPORT INITIATIVE</span><h1>Privacy Policy</h1><p class="muted">Last updated: 28 November 2026</p><p><strong>Programme registration reference:</strong> SFTR-1234.</p><h2>Information we collect</h2><p>We collect applicant details such as name, institution, matriculation number, course, state of origin, bank account details, NIN and tuition payment receipts where required to administer the student-support programme.</p><h2>How information is used</h2><p>Information is used for applicant administration, identity and eligibility checks, receipt verification, communication about application status and approved tuition-support disbursement.</p><h2>Access and protection</h2><p>Applicant records are stored in access-controlled systems. Database policies restrict students to their own records and authorised administrators to records needed for programme administration. Do not share your password, OTP, BVN, ATM card details or banking PIN.</p><h2>Sharing and retention</h2><p>Information is not sold. It may be accessed by authorised service providers where needed to operate the portal, or disclosed where required by law. Records are retained only as long as reasonably necessary for programme administration, legal and audit obligations.</p><h2>Your choices and support</h2><p>Contact <a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> for privacy-related questions or requests.</p><p><strong>Programme disclosure:</strong> AllConnect is an independent private initiative, not a government agency and not affiliated with NELFUND.</p><button class="btn btn-outline" id="privacy-back-home" type="button">Back to website</button></div></section>
 </main>
 <footer class="footer"><div class="container footer-inner"><span>© 2026 AllConnect Student Support Initiative<br><strong>Programme Registration Reference: SFTR-1234</strong></span><span><a href="mailto:support@allconnect.com.ng">support@allconnect.com.ng</a> · <a href="#" id="privacy-link">Privacy Policy</a></span><span>Independent private initiative · Not a government agency or affiliated with NELFUND.</span></div></footer>
 </body></html>
