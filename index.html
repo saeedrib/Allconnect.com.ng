@@ -1312,6 +1312,74 @@ body{background:#f3f7f5!important;color:#20352e!important}
  #admin-view .admin-filter-bar{display:grid!important;grid-template-columns:1fr!important}
 }
 
+
+/* Final dashboard refinement: formal programme language and accessible mobile typography */
+#dashboard-view{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;color:#1f2937!important;background:#f5f8f7!important}
+#dashboard-view .dash-shell{width:min(980px,94%)!important;padding-top:22px!important}
+#dashboard-view .student-portal-header{margin-bottom:18px!important;padding:8px 2px 14px!important;border-bottom:1px solid #e4ebe7!important}
+#dashboard-view .student-portal-brand strong{font-size:19px!important;letter-spacing:-.35px!important}
+#dashboard-view .student-portal-brand small{font-size:11px!important}
+#dashboard-view .student-portal-actions{font-size:19px!important}
+#dashboard-view [data-dashboard-section="home"],#dashboard-view [data-dashboard-section="details"],#dashboard-view [data-dashboard-section="settings"]{width:100%;min-width:0}
+#dashboard-view [data-dashboard-section="home"]{gap:15px!important}
+#dashboard-view .student-welcome{padding:24px 22px!important;border-radius:19px!important;margin:0 0 2px!important}
+#dashboard-view .student-welcome .eyebrow{font-size:11px!important;letter-spacing:.12em!important}
+#dashboard-view .student-welcome h1{font-size:clamp(26px,5vw,34px)!important;line-height:1.25!important}
+#dashboard-view .student-welcome p{font-size:15px!important;line-height:1.65!important}
+#dashboard-view .deadline-notice{font-size:14px!important;line-height:1.6!important;padding:14px 16px!important}
+#dashboard-view .application-progress{padding:17px 12px!important;gap:7px!important}
+#dashboard-view .application-progress .progress-step strong{font-size:11px!important;line-height:1.4!important}
+#dashboard-view .application-progress .progress-step small{font-size:10px!important;line-height:1.4!important}
+#dashboard-view .deadline-countdown-card,#dashboard-view .allocation-card,#dashboard-view .student-summary-card,#dashboard-view .panel{border-radius:18px!important}
+#dashboard-view .deadline-countdown-card{padding:20px!important}
+#dashboard-view .deadline-countdown-card h2{font-size:22px!important}
+#dashboard-view .deadline-countdown-card p,#dashboard-view .allocation-card>p{font-size:14px!important;line-height:1.7!important}
+#dashboard-view .countdown-units strong{font-size:25px!important}
+#dashboard-view .countdown-units small{font-size:12px!important}
+#dashboard-view .allocation-card{padding:21px!important}
+#dashboard-view .allocation-label,#dashboard-view .summary-label,#dashboard-view .countdown-kicker{font-size:12px!important;line-height:1.5!important}
+#dashboard-view .allocation-amount{font-size:32px!important;line-height:1.2!important}
+#dashboard-view .allocation-lock{padding:14px!important}
+#dashboard-view .allocation-lock strong{font-size:14px!important;line-height:1.5!important}
+#dashboard-view .allocation-lock small{font-size:13px!important;line-height:1.65!important}
+#dashboard-view .panel{padding:22px!important;margin-bottom:16px!important}
+#dashboard-view .panel h2{font-size:21px!important;line-height:1.4!important;color:#172b3b!important}
+#dashboard-view .panel p,#dashboard-view .panel .muted{font-size:14px!important;line-height:1.75!important}
+#dashboard-view .panel label{font-size:14px!important;line-height:1.55!important}
+#dashboard-view .panel input,#dashboard-view .panel select{font-size:15px!important;min-height:49px!important}
+#dashboard-view .btn{font-size:14px!important;min-height:45px!important}
+#dashboard-view .verification-status-card{padding:17px!important;border-radius:14px!important;background:#f8fbf9!important;border:1px solid #e1ebe5!important}
+#dashboard-view .verification-status-card strong{font-size:15px!important}
+#dashboard-view .verification-status-card small{font-size:13px!important;line-height:1.6!important}
+#dashboard-view .student-document-status-card{padding:15px!important;border-radius:13px!important}
+#dashboard-view .student-document-status-card strong{font-size:14px!important}
+#dashboard-view .student-document-status-card small{font-size:12px!important;line-height:1.5!important}
+#dashboard-view #settings-panel h3{font-size:17px!important;margin-top:22px!important}
+#dashboard-view #settings-panel .muted{font-size:14px!important;line-height:1.8!important}
+#dashboard-view .student-bottom-nav{z-index:100000!important}
+#dashboard-view .student-bottom-nav .side-item b{font-size:12px!important}
+#admin-view{background:#f5f8f7!important}
+#admin-view .dash-shell{padding-top:24px!important;padding-bottom:60px!important}
+#admin-view .dash-heading h1{font-size:clamp(25px,4vw,32px)!important}
+#admin-view .stat-card,#admin-view .panel{border-radius:16px!important;border:1px solid #e1e9e4!important;box-shadow:0 5px 18px rgba(16,42,67,.045)!important}
+#admin-view .panel h2{font-size:20px!important;line-height:1.4!important}
+#admin-view .panel .muted{font-size:14px!important;line-height:1.7!important}
+#admin-view .admin-review-nav a{font-size:13px!important}
+@media(max-width:620px){
+ #dashboard-view .dash-shell{width:100%!important;padding:14px 14px calc(112px + env(safe-area-inset-bottom))!important}
+ #dashboard-view .student-welcome{padding:21px 18px!important}
+ #dashboard-view .student-welcome h1{font-size:27px!important}
+ #dashboard-view .application-progress{padding:14px 7px!important}
+ #dashboard-view .application-progress .progress-step strong{font-size:10px!important}
+ #dashboard-view .application-progress .progress-step small{font-size:9px!important}
+ #dashboard-view .deadline-countdown-card,#dashboard-view .allocation-card,#dashboard-view .panel{padding:17px!important}
+ #dashboard-view .panel h2{font-size:19px!important}
+ #dashboard-view .panel p,#dashboard-view .panel .muted{font-size:14px!important}
+ #dashboard-view .student-bottom-nav .side-item{min-height:56px!important}
+ #admin-view .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-view .panel{padding:16px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -2524,13 +2592,13 @@ document.addEventListener("DOMContentLoaded", init);
       <div data-dashboard-section="home">
       <div class="deadline-notice" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
       <section class="student-welcome"><span class="eyebrow">ALLCONNECT STUDENT PORTAL</span><h1>Welcome, <span id="welcome-heading">Student</span></h1><p>View your application progress and current review status.</p><button class="btn btn-primary" id="create-new-application-btn" type="button">✎ Update My Details</button></section>
-      <section class="application-progress" aria-label="Application progress"><div class="progress-step" data-progress-step="1"><span>1</span><div><strong>Profile Submitted</strong><small>Applicant record</small></div></div><i></i><div class="progress-step" data-progress-step="2"><span>2</span><div><strong>Receipt Uploaded</strong><small>Tuition evidence</small></div></div><i></i><div class="progress-step" data-progress-step="3"><span>3</span><div><strong>Under Review</strong><small>Administrative check</small></div></div><i></i><div class="progress-step" data-progress-step="4"><span>4</span><div><strong>Disbursed</strong><small>Payment completed</small></div></div></section>
+      <section class="application-progress" aria-label="Application progress"><div class="progress-step" data-progress-step="1"><span>1</span><div><strong>Profile Submitted</strong><small>Registration received</small></div></div><i></i><div class="progress-step" data-progress-step="2"><span>2</span><div><strong>Receipt Submitted</strong><small>Payment evidence received</small></div></div><i></i><div class="progress-step" data-progress-step="3"><span>3</span><div><strong>Under Review</strong><small>Assessment in progress</small></div></div><i></i><div class="progress-step" data-progress-step="4"><span>4</span><div><strong>Disbursed</strong><small>Payment confirmed</small></div></div></section>
       <section class="deadline-countdown-card" aria-live="polite">
-        <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Time remaining to complete your application.</p></div>
+        <div><span class="countdown-kicker">APPLICATION DEADLINE</span><h2>15 December 2026</h2><p id="deadline-countdown-message">Please complete all required submissions before the published deadline.</p></div>
         <div class="countdown-units"><div><strong id="countdown-days">—</strong><small>Days</small></div><div><strong id="countdown-hours">—</strong><small>Hours</small></div><div><strong id="countdown-minutes">—</strong><small>Minutes</small></div></div>
       </section>
       <section class="allocation-card">
-        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">PROGRAMME SUPPORT ALLOCATION</span><span class="allocation-tag">Up to · Subject to approval</span></div>
+        <div class="allocation-top"><span class="allocation-icon">₦</span><span class="allocation-label">PROGRAMME SUPPORT ALLOCATION</span><span class="allocation-tag">Subject to eligibility and approval</span></div>
         <strong class="allocation-amount">₦115,000</strong>
         <p>Eligible applicants may receive tuition support of up to ₦115,000, subject to verification and available funds.</p>
         <section class="student-summary-card"><div class="summary-top"><div><span class="summary-label">APPLICATION STATUS</span><span class="status-pill" id="status-badge">Pending</span><strong id="stat-status" class="visually-hidden">pending</strong></div><span class="submitted-chip" id="stat-application">Not submitted</span></div><div class="tracking-row"><div><span class="summary-label">TRACKING ID</span><strong id="stat-tracking">Not available yet</strong></div><button class="copy-tracking" id="tracking-copy" type="button">Copy</button></div></section><div class="allocation-lock"><span>🔒</span><div><strong>Disbursement is subject to verification</strong><small>Payment can be authorised only after receipt approval and confirmation of programme funds.</small></div></div>
@@ -2545,18 +2613,18 @@ document.addEventListener("DOMContentLoaded", init);
           <div class="receipt-step"><span>3</span><div><strong>Administrative verification</strong><small>The administration will record its decision. Payment is confirmed only after transfer.</small></div></div>
         </div>
         <div class="receipt-upload-area" id="receipt-upload-area">
-          <label for="school-fee-receipt">Choose official school-fee receipt</label>
+          <label for="school-fee-receipt">Select your official school-fee receipt</label>
           <input id="school-fee-receipt" type="file" accept="application/pdf,image/jpeg,image/png">
-          <button class="btn btn-primary" id="upload-receipt-btn" type="button">Upload receipt securely</button>
+          <button class="btn btn-primary" id="upload-receipt-btn" type="button">Submit Receipt for Review</button>
         </div>
         <div class="receipt-current" id="receipt-current" style="display:none"></div>
         <div class="msg" id="receipt-msg" role="status"></div>
         <div class="withdrawal-request-area" id="withdrawal-request-area">
-          <div><small>APPROVED TUITION SUPPORT</small><strong>Up to ₦115,000</strong><p id="withdrawal-explanation">Request payout remains locked until your receipt is verified and an administrator confirms that funds have been allocated.</p></div>
+          <div><small>MAXIMUM TUITION SUPPORT</small><strong>Up to ₦115,000</strong><p id="withdrawal-explanation">Request payout remains locked until your receipt is verified and an administrator confirms that funds have been allocated.</p></div>
           <button class="btn btn-primary" id="request-withdrawal-btn" type="button" disabled>Request payout · Locked</button>
         </div>
         <div class="withdrawal-request-status" id="withdrawal-request-status" style="display:none"></div>
-        <p class="receipt-disclaimer">Receipt verification does not itself mean money has been transferred. Any payout is recorded by the administrators after they confirm funds and complete payment.</p>
+        <p class="receipt-disclaimer">Receipt approval is not proof of payment. The portal will show “Disbursed” only after an authorised administrator confirms that the transfer has been completed.</p>
       </section>
       </div>
       <div data-dashboard-section="details">
@@ -2575,9 +2643,9 @@ document.addEventListener("DOMContentLoaded", init);
         <div class="receipt-upload-area">
           <label for="supporting-document-type">Document type</label>
           <select id="supporting-document-type"><option value="admission_letter">Admission letter</option><option value="student_id">Student ID card</option><option value="school_fee_invoice">School fee invoice</option><option value="other_supporting_document">Other supporting document</option></select>
-          <label for="supporting-document-file">Choose document (PDF, JPG or PNG · max 10 MB)</label>
+          <label for="supporting-document-file">Select document (PDF, JPG or PNG · maximum 10 MB)</label>
           <input id="supporting-document-file" type="file" accept="application/pdf,image/jpeg,image/png">
-          <button class="btn btn-primary" id="upload-document-btn" type="button">Upload document securely</button>
+          <button class="btn btn-primary" id="upload-document-btn" type="button">Submit Document for Review</button>
         </div>
         <div class="msg" id="document-msg" role="status"></div>
         <div id="student-document-list"></div>
@@ -2585,14 +2653,14 @@ document.addEventListener("DOMContentLoaded", init);
 
       
       </div>
-      <div class="panel" id="settings-panel" data-dashboard-section="settings" style="display:none"><h2>Account Settings</h2><p class="muted">Update your password and manage account security.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy &amp; Safety</h3><p class="muted"><strong>Bank-Grade Privacy:</strong> Your NIN and bank details are protected by encrypted connections, platform-level storage encryption and strict access controls. They are used strictly for identity verification and approved tuition-support disbursement. AllConnect will NEVER request your BVN, ATM card details, or banking PIN. Never share your password or OTP.</p><button class="btn btn-outline settings-logout" id="settings-logout" type="button">Log out</button></div>
+      <div class="panel" id="settings-panel" data-dashboard-section="settings" style="display:none"><h2>Account Settings</h2><p class="muted">Update your password and manage account security.</p><div class="msg" id="password-msg" role="status"></div><form id="password-form"><div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required></div><div class="field"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn btn-primary" id="change-password-btn" type="submit">Update password</button></form><hr><h3>Privacy and Account Security</h3><p class="muted"><strong>Protect your information:</strong> Your application information is handled through secured connections and access-controlled systems for programme administration and verification. AllConnect will never ask for your BVN, ATM card details, banking PIN or one-time password (OTP). Do not share your password or verification codes with anyone.</p><button class="btn btn-outline settings-logout" id="settings-logout" type="button">Log out</button></div>
     </div>
   </div>
   <div class="ad-slot dashboard-ad-slot" aria-label="Advertisement"><span>Advertisement</span><div class="ad-slot-content" id="dashboard-ad-content"></div></div>
 </div></section>
 
 <template id="admin-dashboard-template"><section class="view" id="admin-view"><div class="container dash-shell">
-  <div class="dash-heading"><div><span class="eyebrow">Administration</span><h1>Admin dashboard</h1><p class="muted" id="admin-account-email"></p></div><div class="top-actions"><button class="btn btn-outline" id="admin-refresh" type="button">Refresh</button><button class="btn btn-primary" id="admin-logout" type="button">Log out</button></div></div>
+  <div class="dash-heading"><div><span class="eyebrow">Programme Management</span><h1>Administration Dashboard</h1><p class="muted" id="admin-account-email"></p></div><div class="top-actions"><button class="btn btn-outline" id="admin-refresh" type="button">Refresh</button><button class="btn btn-primary" id="admin-logout" type="button">Log out</button></div></div>
   <div class="deadline-notice admin-deadline" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
   <div class="stat-grid admin-stat-grid"><div class="stat-card"><small>Total applications</small><strong id="admin-total">0</strong></div><div class="stat-card"><small>Pending</small><strong id="admin-pending">0</strong></div><div class="stat-card"><small>Verified / approved</small><strong id="admin-verified">0</strong></div><div class="stat-card"><small>Disbursed</small><strong id="admin-disbursed">0</strong></div></div>
   <nav class="admin-review-nav" aria-label="Administrative review sections"><a href="#admin-applications">Applications</a><a href="#admin-bank-panel">Bank verification</a><a href="#admin-nin-panel">NIN verification</a><a href="#admin-documents-panel">Supporting documents</a><a href="#admin-receipts-panel">Tuition receipts</a><a href="#admin-withdrawals-panel">Disbursement</a></nav>
