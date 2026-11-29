@@ -384,7 +384,10 @@ async function showStudentDetailsForm(application = null, savedPayout = undefine
     bankSelect.add(customOption);
   };
   $("app-nin").value = savedPayout?.nin || "";
-  if (savedPayout?.bank_name) ensureBankOption(savedPayout.bank_name);
+  if (savedPayout?.bank_name) {
+    ensureBankOption(savedPayout.bank_name);
+    $("app-bank-name").value = savedPayout.bank_name;
+  }
   if (savedPayout === undefined && currentUser) {
     const { data: payout, error: payoutLoadError } = await supabase
       .from("student_payout_details")
