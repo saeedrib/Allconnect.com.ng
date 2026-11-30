@@ -1421,6 +1421,26 @@ body{background:#f3f7f5!important;color:#20352e!important}
 #admin-view .admin-status-action.is-current{background:#176b45;color:#fff;border-color:#176b45}
 #admin-view .admin-direct-actions{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 9px}
 #admin-view .admin-verification-actions{min-width:220px}
+
+/* Step-by-step applicant form */
+.wizard-progress{background:#f6f9fb;border:1px solid #e2eaf0;border-radius:14px;padding:16px 17px;margin:0 0 18px}
+.wizard-progress-track{height:7px;background:#e1e8ee;border-radius:20px;overflow:hidden}
+.wizard-progress-track span{display:block;width:20%;height:100%;background:#176b45;border-radius:20px;transition:width .2s}
+.wizard-progress-label{display:flex;justify-content:space-between;gap:12px;margin:10px 0 12px;font-size:13px}
+.wizard-progress-label strong{color:#102a43}.wizard-progress-label span{color:#64748b;text-align:right}
+.wizard-step-dots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wizard-step-dots span{height:28px;width:28px;display:grid;place-items:center;border-radius:50%;background:#e4eaf0;color:#617184;font-size:12px;font-weight:800}
+.wizard-step-dots span.active{background:#176b45;color:#fff}.wizard-step-dots span.done{background:#d9f0e3;color:#176b45}
+.application-form-section[hidden],.wizard-review-step[hidden]{display:none!important}
+.wizard-controls{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.wizard-controls .btn{min-width:120px}.wizard-review-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wizard-review-item{padding:12px;border:1px solid #e4ebf0;background:#f8fafc;border-radius:10px;min-width:0}
+.wizard-review-item small{display:block;color:#718096;font-size:11px;font-weight:750;text-transform:uppercase}
+.wizard-review-item strong{display:block;margin-top:4px;color:#203448;overflow-wrap:anywhere;font-size:13px}
+.wizard-review-note{background:#edf6f0;color:#245b42;padding:12px 14px;border-radius:10px;font-size:13px}
+#submit-application{display:none;margin-top:14px}
+@media(max-width:520px){.wizard-progress{padding:13px}.wizard-progress-label{font-size:12px}.wizard-review-grid{grid-template-columns:1fr}.wizard-controls .btn{flex:1;min-width:0}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -2595,6 +2615,11 @@ document.addEventListener("DOMContentLoaded", init);
       <div class="msg" id="details-msg" role="status"></div>
 <div class="panel" id="application-form-panel">
         <form id="application-form" novalidate>
+<div class="wizard-progress" id="application-wizard-progress" aria-label="Application steps">
+  <div class="wizard-progress-track"><span id="application-wizard-bar"></span></div>
+  <div class="wizard-progress-label"><strong id="application-wizard-step-label">Step 1 of 5</strong><span id="application-wizard-step-name">Personal Information</span></div>
+  <div class="wizard-step-dots" id="application-wizard-dots"><span class="active">1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+</div>
           <section class="application-form-section">
             <div class="application-section-heading"><span>01</span><div><h3>Profile Details</h3><p>Your personal and contact information</p></div></div>
             <div class="form-grid">
@@ -2637,7 +2662,16 @@ document.addEventListener("DOMContentLoaded", init);
             <div class="field"><label for="app-nin">National Identification Number (NIN)</label><input id="app-nin" type="text" inputmode="numeric" autocomplete="off" maxlength="11" minlength="11" pattern="[0-9]{11}" placeholder="Enter 11-digit NIN" required><small id="nin-validation-hint">Your NIN must contain exactly 11 digits.</small></div>
             <label class="details-consent"><input id="app-data-consent" type="checkbox" required><span>I confirm that the information provided is accurate and belongs to me. I authorise its use for programme administration, identity checks and, where approved, processing student-support payments.</span></label>
           </section>
-          <button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button>
+          <section class="application-form-section wizard-review-step" id="application-review-step" hidden>
+  <div class="application-section-heading"><span>05</span><div><h3>Review Your Information</h3><p>Check every detail before submitting your application</p></div></div>
+  <div class="wizard-review-grid" id="application-review-summary"></div>
+  <p class="wizard-review-note">If anything is incorrect, use the Back button to return and make changes. Your information will only be submitted when you press the final button.</p>
+</section>
+<div class="wizard-controls" id="application-wizard-controls">
+  <button class="btn btn-outline" id="application-wizard-back" type="button" disabled>Back</button>
+  <button class="btn btn-primary" id="application-wizard-next" type="button">Next step</button>
+</div>
+<button class="btn btn-primary" id="submit-application" type="submit">Submit applicant information</button>
         </form>
       </div>
       <p class="details-privacy">🔒 Your bank and NIN details are stored separately for programme administration. Do not share your NIN, account details or login credentials publicly. AllConnect does not request your BVN, PIN or bank password.</p>
