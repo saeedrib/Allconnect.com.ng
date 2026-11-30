@@ -2466,7 +2466,88 @@ function addPageScrollControls() {
   document.getElementById("scroll-page-bottom").addEventListener("click", () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }));
 }
 
+function initApplicationWizard() {
+  const form = $("application-form");
+  if (!form || form.dataset.wizardReady === "yes") return;
+  const sections = Array.from(form.querySelectorAll(":scope > .application-form-section"));
+  const review = $("application-review-step");
+  const next = $("application-wizard-next");
+  const back = $("application-wizard-back");
+  const submit = $("submit-application");
+  const names = ["Personal Information","Education Details","Bank Details","NIN Verification","Review & Submit"];
+  let step = 0;
+  const total = 5;
+  const fieldsByStep = [
+    ["app-full-name","app-email","app-phone","app-state"],
+    ["app-institution","app-course","app-student-id","app-level"],
+    ["app-bank-name","app-account-number","app-account-name"],
+    ["app-nin","app-data-consent"]
+  ];
+  const valueFor = id => {
+    const el = $(id);
+    if (!el) return "—";
+    if (el.type === "checkbox") return el.checked ? "Confirmed" : "Not confirmed";
+    return (el.value || "").trim() || "—";
+  };
+  function renderReview() {
+    const labels = [
+      ["Full Name","app-full-name"],["Email Address","app-email"],["Phone Number","app-phone"],["State of Origin","app-state"],
+      ["Institution","app-institution"],["Course of Study","app-course"],["Matric Number","app-student-id"],["Current Level","app-level"],
+      ["Bank Name","app-bank-name"],["Account Number","app-account-number"],["Account Name","app-account-name"],["NIN","app-nin"]
+    ];
+    $("application-review-summary").innerHTML = labels.map(([label,id]) =>
+      '<div class="wizard-review-item"><small>'+label+'</small><strong></strong></div>'
+    ).join("");
+    Array.from($("application-review-summary").children).forEach((item,index) => {
+      item.querySelector("strong").textContent = valueFor(labels[index][1]);
+    });
+  }
+  function showStep(target) {
+    step = Math.max(0,Math.min(total-1,target));
+    sections.forEach((section,index) => { section.hidden = index !== step; });
+    review.hidden = step !== 4;
+    back.disabled = step === 0;
+    next.hidden = step === 4;
+    submit.style.display = step === 4 ? "inline-flex" : "none";
+    $("application-wizard-step-label").textContent = "Step " + (step+1) + " of " + total;
+    $("application-wizard-step-name").textContent = names[step];
+    $("application-wizard-bar").style.width = (((step+1)/total)*100) + "%";
+    Array.from($("application-wizard-dots").children).forEach((dot,index) => {
+      dot.classList.toggle("active",index===step);
+      dot.classList.toggle("done",index<step);
+    });
+    if(step===4) renderReview();
+    const heading = $("application-form-panel");
+    if(heading) heading.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function validateStep() {
+    for (const id of fieldsByStep[step] || []) {
+      const field = $(id);
+      if (!field || !field.reportValidity()) return false;
+    }
+    if(step===0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("app-email").value.trim())) {
+      $("app-email").setCustomValidity("Please use the email address linked to your account.");
+      $("app-email").reportValidity(); $("app-email").setCustomValidity(""); return false;
+    }
+    if(step===2 && !/^[0-9]{10}$/.test($("app-account-number").value.trim())) {
+      $("app-account-number").setCustomValidity("Enter a valid 10-digit account number.");
+      $("app-account-number").reportValidity(); $("app-account-number").setCustomValidity(""); return false;
+    }
+    if(step===3 && !/^[0-9]{11}$/.test($("app-nin").value.trim())) {
+      $("app-nin").setCustomValidity("Enter a valid 11-digit NIN.");
+      $("app-nin").reportValidity(); $("app-nin").setCustomValidity(""); return false;
+    }
+    return true;
+  }
+  next.addEventListener("click",()=>{if(validateStep()) showStep(step+1);});
+  back.addEventListener("click",()=>showStep(step-1));
+  form.dataset.wizardReady = "yes";
+  form.resetWizard = () => showStep(0);
+  showStep(0);
+}
+
 function init() {
+  initApplicationWizard();
   addPageScrollControls();
   $("app-state").insertAdjacentHTML("beforeend", STATES.map(s => `<option value="${s}">${s}</option>`).join(""));
   updateDeadlineCountdown();
