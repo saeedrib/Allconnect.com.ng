@@ -1398,12 +1398,12 @@ body{background:#f3f7f5!important;color:#20352e!important}
 }
 
 
-/* Admin pages: separate workspaces with independent controls */
+/* Admin navigation: native links jump to visible sections; works without JavaScript tab handlers. */
 #admin-view .admin-page-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;position:static;padding:0;margin:18px 0 22px;background:transparent;border:0;box-shadow:none}
-#admin-view .admin-page-nav button{border:1px solid #dce5ed;background:#fff;color:#294258;border-radius:12px;padding:13px 12px;font-weight:800;font-size:13px;min-height:48px}
-#admin-view .admin-page-nav button.active{background:#176b45;color:#fff;border-color:#176b45;box-shadow:0 5px 14px rgba(23,107,69,.16)}
-#admin-view .admin-page-panel{display:none!important}
+#admin-view .admin-page-nav a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #dce5ed;background:#fff;color:#176b45;border-radius:12px;padding:13px 12px;font-weight:800;font-size:13px;min-height:48px}
+#admin-view .admin-page-panel{display:block!important;visibility:visible!important;opacity:1!important;scroll-margin-top:18px}
 #admin-view .admin-page-panel.admin-page-active{display:block!important}
+#admin-view .admin-page-panel{margin-bottom:18px!important}
 #admin-view .admin-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:15px;background:#f3f7fa;border:1px solid #e0e9ef;border-radius:14px}
 #admin-view .admin-page-toolbar strong{display:block;color:#102a43;font-size:14px}
 #admin-view .admin-page-toolbar small{display:block;color:#718096;margin-top:3px}
@@ -1414,7 +1414,7 @@ body{background:#f3f7f5!important;color:#20352e!important}
 #admin-view .admin-page-toolbar .bulk-rejected{background:#fde8e8;color:#a33232}
 #admin-view .admin-page-toolbar .bulk-pending{background:#fff2d6;color:#805d12}
 #admin-view .withdrawal-mark-paid{white-space:nowrap;padding:8px 10px;font-size:11px}
-@media(max-width:600px){#admin-view .admin-page-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#admin-view .admin-page-nav button{padding:11px 7px;font-size:12px}#admin-view .admin-page-toolbar{align-items:stretch}#admin-view .admin-page-toolbar .bulk-toolbar-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}#admin-view .admin-page-toolbar .bulk-status-btn{padding:10px 5px;font-size:11px}}
+@media(max-width:600px){#admin-view .admin-page-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#admin-view .admin-page-nav a{padding:11px 7px;font-size:12px}#admin-view .admin-page-toolbar{align-items:stretch}#admin-view .admin-page-toolbar .bulk-toolbar-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}#admin-view .admin-page-toolbar .bulk-status-btn{padding:10px 5px;font-size:11px}}
 
 
 #admin-view .admin-status-action{padding:7px 9px;min-height:34px;font-size:11px;font-weight:800}
@@ -1566,38 +1566,7 @@ function bindAdminControls() {
     bulkUpdateApplications(status, true);
   }));
 
-  // Admin section navigation (delegated for reliable mobile tap handling).
-  const adminNav = view.querySelector(".admin-page-nav");
-  if (adminNav) {
-    adminNav.addEventListener("click", event => {
-      const button = event.target.closest("button[data-admin-target]");
-      if (!button || !adminNav.contains(button)) return;
-      event.preventDefault();
-      setAdminPage(button.dataset.adminTarget);
-    });
-  }
-  setAdminPage("applications");
-}
-function setAdminPage(page) {
-  const allowed = ["applications", "bank", "nin", "documents", "receipts", "disbursed"];
-  if (!allowed.includes(page)) page = "applications";
-  const view = $("admin-view");
-  if (!view) return;
-
-  view.querySelectorAll("[data-admin-page]").forEach(panel => {
-    const active = panel.dataset.adminPage === page;
-    panel.classList.toggle("admin-page-active", active);
-    panel.style.setProperty("display", active ? "block" : "none", "important");
-    panel.style.setProperty("visibility", active ? "visible" : "hidden", "important");
-    panel.setAttribute("aria-hidden", active ? "false" : "true");
-  });
-
-  view.querySelectorAll("[data-admin-target]").forEach(button => {
-    const active = button.dataset.adminTarget === page;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-current", active ? "page" : "false");
-  });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  // Navigation now uses native in-page links; no JavaScript click handler is required.
 }
 async function routeSignedInUser() {
   if (!currentUser) { $("admin-view")?.remove(); showView("home"); return; }
@@ -2795,7 +2764,7 @@ document.addEventListener("DOMContentLoaded", init);
   <div class="dash-heading"><div><span class="eyebrow">Programme Management</span><h1>Administration Dashboard</h1><p class="muted" id="admin-account-email"></p></div><div class="top-actions"><button class="btn btn-outline" id="admin-refresh" type="button">Refresh</button><button class="btn btn-primary" id="admin-logout" type="button">Log out</button></div></div>
   <div class="deadline-notice admin-deadline" role="note"><strong>Application deadline:</strong> 15 December 2026</div>
   <div class="stat-grid admin-stat-grid"><div class="stat-card"><small>Total applications</small><strong id="admin-total">0</strong></div><div class="stat-card"><small>Pending</small><strong id="admin-pending">0</strong></div><div class="stat-card"><small>Verified / approved</small><strong id="admin-verified">0</strong></div><div class="stat-card"><small>Disbursed</small><strong id="admin-disbursed">0</strong></div></div>
-  <nav class="admin-review-nav admin-page-nav" aria-label="Administrative pages"><button type="button" data-admin-target="applications" class="active">Applications</button><button type="button" data-admin-target="bank">Bank Details</button><button type="button" data-admin-target="nin">NIN Verification</button><button type="button" data-admin-target="documents">Documents</button><button type="button" data-admin-target="receipts">Tuition Receipts</button><button type="button" data-admin-target="disbursed">Disbursed</button></nav>
+  <nav class="admin-review-nav admin-page-nav" aria-label="Administrative sections"><a href="#admin-applications-panel">Applications</a><a href="#admin-bank-panel">Bank Details</a><a href="#admin-nin-panel">NIN Verification</a><a href="#admin-documents-panel">Documents</a><a href="#admin-receipts-panel">Tuition Receipts</a><a href="#admin-withdrawals-panel">Disbursement</a></nav>
   <div class="admin-filter-bar"><label class="admin-search-wrap"><span>Search students</span><input id="admin-search" type="search" placeholder="Name, institution, matric or tracking ID"></label><label class="admin-filter-wrap"><span>Filter status</span><select id="admin-status-filter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="under_review">Under review</option><option value="rejected">Rejected</option><option value="declined">Declined</option></select></label></div>
   <div class="msg" id="admin-msg" role="status"></div>
   
