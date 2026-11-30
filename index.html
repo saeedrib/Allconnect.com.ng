@@ -1565,6 +1565,39 @@ function bindAdminControls() {
     if (!window.confirm("Are you sure you want to update ALL applications?")) return;
     bulkUpdateApplications(status, true);
   }));
+
+  // Admin section navigation (delegated for reliable mobile tap handling).
+  const adminNav = view.querySelector(".admin-page-nav");
+  if (adminNav) {
+    adminNav.addEventListener("click", event => {
+      const button = event.target.closest("button[data-admin-target]");
+      if (!button || !adminNav.contains(button)) return;
+      event.preventDefault();
+      setAdminPage(button.dataset.adminTarget);
+    });
+  }
+  setAdminPage("applications");
+}
+function setAdminPage(page) {
+  const allowed = ["applications", "bank", "nin", "documents", "receipts", "disbursed"];
+  if (!allowed.includes(page)) page = "applications";
+  const view = $("admin-view");
+  if (!view) return;
+
+  view.querySelectorAll("[data-admin-page]").forEach(panel => {
+    const active = panel.dataset.adminPage === page;
+    panel.classList.toggle("admin-page-active", active);
+    panel.style.setProperty("display", active ? "block" : "none", "important");
+    panel.style.setProperty("visibility", active ? "visible" : "hidden", "important");
+    panel.setAttribute("aria-hidden", active ? "false" : "true");
+  });
+
+  view.querySelectorAll("[data-admin-target]").forEach(button => {
+    const active = button.dataset.adminTarget === page;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 async function routeSignedInUser() {
   if (!currentUser) { $("admin-view")?.remove(); showView("home"); return; }
