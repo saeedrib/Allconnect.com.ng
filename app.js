@@ -111,11 +111,75 @@ function bindAdminControls() {
   view.dataset.bound = "yes";
   $("admin-logout").addEventListener("click", logout);
   $("admin-refresh").addEventListener("click", loadAdminDashboard);
-  view.querySelectorAll(".bulk-status-btn").forEach(button => button.addEventListener("click", () => {
-    const status = button.dataset.status;
-    if (!window.confirm("Are you sure you want to update ALL applications?")) return;
-    bulkUpdateApplications(status, true);
-  }));
+  const pageConfig = [
+    ["applications","Applications","Only application assessment statuses are changed.","applications","admin-applications"],
+    ["bank","Bank Details","Only bank verification statuses are changed.","bank","admin-bank-verifications"],
+    ["nin","NIN Verification","Only NIN verification statuses are changed.","nin","admin-nin-verifications"],
+    ["documents","Documents","Only uploaded supporting-document statuses are changed.","documents","admin-documents"],
+    ["receipts","Tuition Receipts","Only tuition-receipt statuses are changed.","receipts","admin-receipts"]
+  ];
+  pageConfig.forEach(([key,title,description,kind,boxId]) => {
+    const panel = view.querySelector('[data-admin-page="'+key+'"]');
+    const target = panel?.querySelector("#"+boxId);
+    if (!panel || !target) return;
+    const toolbar = document.createElement("div");
+    toolbar.className = "admin-page-toolbar";
+    toolbar.innerHTML = '<div><strong>'+title+' — Quick actions</strong><small>'+description+' Bulk actions will not affect other sections.</small></div><div class="bulk-toolbar-buttons">'+
+      '<button class="bulk-status-btn bulk-verified" data-admin-bulk="'+kind+'" data-status="verified" type="button">✓ Approve / Verify All</button>'+
+      '<button class="bulk-status-btn bulk-under-review" data-admin-bulk="'+kind+'" data-status="under_review" type="button">◷ Under Review All</button>'+
+      '<button class="bulk-status-btn bulk-rejected" data-admin-bulk="'+kind+'" data-status="rejected" type="button">✕ Reject All</button>'+
+      '<button class="bulk-status-btn bulk-pending" data-admin-bulk="'+kind+'" data-status="pending" type="button">↺ Pending All</button></div>';
+    panel.insertBefore(toolbar,target);
+  });
+  view.querySelectorAll("[data-admin-target]").forEach(button => button.addEventListener("click", () => setAdminPage(button.dataset.adminTarget)));
+  view.querySelectorAll("[data-admin-bulk]").forEach(button => button.addEventListener("click", () => bulkUpdateAdminSection(button.dataset.adminBulk, button.dataset.status, button)));
+  setAdminPage("applications");
+}
+function setAdminPage(page) {
+  const allowed = ["applications","bank","nin","documents","receipts","disbursed"];
+  if (!allowed.includes(page)) page = "applications";
+  const view = $("admin-view");
+  if (!view) return;
+  view.querySelectorAll("[data-admin-page]").forEach(panel => {
+    const active = panel.dataset.adminPage === page;
+    panel.classList.toggle("admin-page-active", active);
+    panel.setAttribute("aria-hidden", active ? "false" : "true");
+  });
+  view.querySelectorAll("[data-admin-target]").forEach(button => {
+    const active = button.dataset.adminTarget === page;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function bulkUpdateAdminSection(kind, status, button) {
+  const config = {
+    applications:{table:"loan_applications",field:"status",verified:"approved",label:"Applications"},
+    bank:{table:"student_payout_details",field:"bank_verification_status",verified:"verified",label:"Bank details"},
+    nin:{table:"student_payout_details",field:"nin_verification_status",verified:"verified",label:"NIN records"},
+    documents:{table:"student_documents",field:"status",verified:"approved",label:"Documents"},
+    receipts:{table:"student_receipts",field:"status",verified:"verified",label:"Tuition receipts"}
+  }[kind];
+  if (!config || !["verified","under_review","rejected","pending"].includes(status)) return;
+  const label = status === "verified" ? "Verified / Approved" : status === "under_review" ? "Under Review" : status === "rejected" ? "Rejected" : "Pending";
+  if (!window.confirm("Set ALL "+config.label+" to "+label+"? This overwrites existing statuses in this section only. Other sections will not change.")) return;
+  button.disabled = true;
+  const dbStatus = status === "verified" ? config.verified : status;
+  let query = supabase.from(config.table).update({[config.field]:dbStatus});
+  if (kind === "applications" || kind === "documents" || kind === "receipts") query = query.neq("id","00000000-0000-0000-0000-000000000000");
+  else query = query.neq("user_id","00000000-0000-0000-0000-000000000000");
+  const {error} = await query;
+  button.disabled = false;
+  if (error) { showMessage("admin-msg",config.label+" bulk update failed: "+error.message); return; }
+  showMessage("admin-msg",config.label+" updated to "+label+". No other section was changed.","success");
+  if (kind === "applications") await loadAdminDashboard();
+  else if (kind === "bank") await loadAdminBankVerifications();
+  else if (kind === "nin") await loadAdminNinVerifications();
+  else {
+    const {data: apps} = await supabase.from("loan_applications").select("*").order("submitted_at",{ascending:false});
+    if (kind === "documents") await loadAdminDocumentReviews(apps || []);
+    if (kind === "receipts") await loadAdminReceiptReviews(apps || []);
+  }
 }
 async function routeSignedInUser() {
   if (!currentUser) { $("admin-view")?.remove(); showView("home"); return; }
@@ -170,7 +234,7 @@ async function loadAdminDashboard() {
         const p = row.personal_details || {};
         const id = escapeHTML(row.id);
         const status = String(row.status || "pending") === "declined" ? "rejected" : String(row.status || "pending");
-        const statusOptions = [["pending","Pending"],["under_review","Under review"],["approved","Approved"],["declined","Rejected"]];
+        const statusOptions = [["pending","Pending"],["under_review","Under review"],["approved","Verified"],["declined","Rejected"]];
         const options = statusOptions.map(([v,label]) => `<option value="${v}" ${(status===v || (v==="declined" && status==="rejected"))?"selected":""}>${label}</option>`).join("");
         return `<tr><td><strong>${escapeHTML(p.full_name || "—")}</strong><small>${escapeHTML(row.user_id || "")}</small></td><td>${escapeHTML(row.institution_name || "—")}<small>${escapeHTML(row.course_of_study || "—")}</small></td><td>${escapeHTML(row.student_id || "—")}</td><td>${escapeHTML(p.state_of_origin || "—")}</td><td>${escapeHTML(row.tracking_id || "—")}</td><td><select class="admin-status" id="status-${id}">${options}</select></td><td><button class="btn btn-primary admin-save" data-id="${id}" type="button">Save</button></td></tr>`;
       }).join("") + "</tbody></table></div>";
@@ -198,7 +262,7 @@ async function loadAdminBankVerifications() {
   box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Bank details</th><th>Bank decision</th></tr></thead><tbody>' +
     payouts.map(p => {
       const id=escapeHTML(p.user_id), status=p.bank_verification_status || "pending";
-      const options=["pending","verified","rejected"].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+({pending:"Pending",verified:"Verified",rejected:"Rejected"}[v])+'</option>').join("");
+      const options=["pending","under_review","verified","rejected"].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+({pending:"Pending",under_review:"Under Review",verified:"Verified",rejected:"Rejected"}[v])+'</option>').join("");
       return '<tr><td><strong>'+escapeHTML(names.get(p.user_id)||"Student")+'</strong><small>'+id+'</small></td><td>'+escapeHTML(p.account_name)+'<br>'+escapeHTML(p.bank_name)+'<br>'+escapeHTML(p.account_number)+'</td><td><div class="admin-verification-actions"><select id="bank-verification-'+id+'">'+options+'</select><input id="bank-verification-note-'+id+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(p.bank_admin_note||"")+'"><button class="btn btn-primary bank-verification-save" data-id="'+id+'" type="button">Save bank decision</button></div></td></tr>';
     }).join("")+'</tbody></table></div>';
   box.querySelectorAll(".bank-verification-save").forEach(btn=>btn.addEventListener("click",()=>savePayoutVerification(btn.dataset.id,"bank",btn)));
@@ -225,7 +289,7 @@ async function loadAdminNinVerifications() {
 async function savePayoutVerification(userId, kind, button) {
   const status = $(kind+"-verification-"+userId)?.value;
   const note = $(kind+"-verification-note-"+userId)?.value.trim() || null;
-  if (!["pending","verified","rejected"].includes(status)) return;
+  if (!["pending","under_review","verified","rejected"].includes(status)) return;
   const now = new Date().toISOString();
   const update = kind === "bank"
     ? {bank_verification_status:status,bank_admin_note:note,bank_reviewed_at:status==="pending"?null:now}
@@ -250,7 +314,7 @@ async function loadAdminDocumentReviews(applications) {
     const personal = application.personal_details || {};
     const { data: signed } = await supabase.storage.from("loan-documents").createSignedUrl(doc.storage_path, 900);
     const link = signed?.signedUrl ? '<a href="' + escapeHTML(signed.signedUrl) + '" target="_blank" rel="noopener">Open private document</a>' : 'Preview unavailable';
-    const options = ["pending","approved","rejected"].map(v => '<option value="' + v + '"' + (doc.status === v ? " selected" : "") + '>' + v + '</option>').join("");
+    const options = [["pending","Pending"],["under_review","Under Review"],["approved","Verified"],["rejected","Rejected"]].map(([v,label]) => '<option value="' + v + '"' + (doc.status === v ? " selected" : "") + '>' + label + '</option>').join("");
     return '<tr><td><strong>' + escapeHTML(personal.full_name || doc.user_id) + '</strong><small>' + escapeHTML(application.tracking_id || doc.application_id) + '</small></td><td>' +
       escapeHTML(doc.document_type.replaceAll("_"," ")) + '<small>' + escapeHTML(doc.original_filename) + '</small></td><td>' + link + '<small>' + new Date(doc.uploaded_at).toLocaleString() + '</small></td><td><div class="admin-receipt-actions">' +
       '<select id="document-status-' + escapeHTML(doc.id) + '">' + options + '</select><input id="document-note-' + escapeHTML(doc.id) + '" maxlength="500" placeholder="Admin note" value="' + escapeHTML(doc.admin_note || "") + '">' +
@@ -262,7 +326,7 @@ async function loadAdminDocumentReviews(applications) {
 async function saveDocumentReview(documentId, button) {
   const status = $("document-status-" + documentId)?.value;
   const note = $("document-note-" + documentId)?.value.trim() || null;
-  if (!["pending","approved","rejected"].includes(status)) return;
+  if (!["pending","under_review","approved","rejected"].includes(status)) return;
   button.disabled = true; button.textContent = "Saving…";
   const { error } = await supabase.from("student_documents").update({ status, admin_note: note, reviewed_at: status === "pending" ? null : new Date().toISOString() }).eq("id", documentId);
   button.disabled = false; button.textContent = "Save review";
@@ -290,7 +354,7 @@ async function loadAdminReceiptReviews(applications) {
       else link = "Receipt stored (preview unavailable)";
     }
     const receiptStatus = r?.status || "not_uploaded";
-    const options = [["pending","Pending"],["verified","Approved"],["rejected","Rejected"]].map(([v,label]) => `<option value="${v}" ${receiptStatus===v?"selected":""}>${label}</option>`).join("");
+    const options = [["pending","Pending"],["under_review","Under Review"],["verified","Verified"],["rejected","Rejected"]].map(([v,label]) => `<option value="${v}" ${receiptStatus===v?"selected":""}>${label}</option>`).join("");
     const checked = app.withdrawal_enabled ? "checked" : "";
     const disabled = receiptStatus !== "verified" ? "disabled" : "";
     return `<tr>
@@ -352,9 +416,17 @@ async function loadAdminWithdrawalRequests() {
       const bankDetails = bank.account_number
         ? `<strong>${escapeHTML(bank.account_name)}</strong><small>${escapeHTML(bank.bank_name)} · ${escapeHTML(bank.account_number)}</small><details class="admin-nin-detail"><summary>NIN on file</summary><small>${escapeHTML(bank.nin || "Not available")}</small></details>`
         : '<small>Bank details not available</small>';
-      return `<tr><td><strong>${escapeHTML(p.full_name || r.user_id)}</strong><small>${escapeHTML(app.institution_name || "")}</small></td><td>${escapeHTML(app.tracking_id || "—")}</td><td>${bankDetails}</td><td>₦${Number(r.amount).toLocaleString("en-NG")}</td><td>${new Date(r.requested_at).toLocaleString()}</td><td><select id="withdraw-status-${id}">${options}</select></td><td><input type="text" id="withdraw-note-${id}" maxlength="500" value="${escapeHTML(r.admin_note || "")}" placeholder="Payment note"></td><td><button class="btn btn-primary withdrawal-review-save" data-id="${id}" type="button">Save</button></td></tr>`;
+      return `<tr><td><strong>${escapeHTML(p.full_name || r.user_id)}</strong><small>${escapeHTML(app.institution_name || "")}</small></td><td>${escapeHTML(app.tracking_id || "—")}</td><td>${bankDetails}</td><td>₦${Number(r.amount).toLocaleString("en-NG")}</td><td>${new Date(r.requested_at).toLocaleString()}</td><td><select id="withdraw-status-${id}">${options}</select></td><td><input type="text" id="withdraw-note-${id}" maxlength="500" value="${escapeHTML(r.admin_note || "")}" placeholder="Payment note"></td><td><button class="btn btn-primary withdrawal-review-save" data-id="${id}" type="button">Save</button> <button class="btn btn-outline withdrawal-mark-paid" data-id="${id}" type="button">Mark as Disbursed</button></td></tr>`;
     }).join("") + '</tbody></table></div>';
   box.querySelectorAll(".withdrawal-review-save").forEach(btn => btn.addEventListener("click", () => updateWithdrawalRequest(btn.dataset.id, btn)));
+  box.querySelectorAll(".withdrawal-mark-paid").forEach(btn => btn.addEventListener("click", () => markWithdrawalAsDisbursed(btn.dataset.id, btn)));
+}
+
+async function markWithdrawalAsDisbursed(id, button) {
+  const select = $("withdraw-status-" + id);
+  if (!select) return;
+  select.value = "paid";
+  await updateWithdrawalRequest(id, button);
 }
 
 async function updateWithdrawalRequest(id, button) {
