@@ -226,7 +226,7 @@ async function loadAdminDashboard() {
   const rows = data || [];
   $("admin-total").textContent = String(rows.length);
   $("admin-pending").textContent = String(rows.filter(x => !x.status || x.status === "pending").length);
-  $("admin-reviewed").textContent = String(rows.filter(x => ["under_review","approved","rejected","declined"].includes(x.status)).length);
+  $("admin-verified").textContent = String(rows.filter(x => ["under_review","approved","rejected","declined"].includes(x.status)).length);
   if (!rows.length) box.innerHTML = '<div class="empty">No applications have been submitted yet.</div>';
   else {
     box.innerHTML = '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Institution / Course</th><th>Matric No.</th><th>State</th><th>Tracking ID</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
