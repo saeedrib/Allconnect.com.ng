@@ -558,7 +558,7 @@ async function showStudentDetailsForm(application = null, savedPayout = undefine
   $("details-page-copy").textContent = existing
     ? "Review or correct your information below. Your application reference and review status will stay the same."
     : "Complete the four simple sections below to submit your application.";
-  $("submit-application").textContent = requirePayoutCompletion ? "Save & Continue to Dashboard" : (existing ? "Save details and continue" : "Continue to dashboard");
+  $("submit-application").textContent = requirePayoutCompletion ? "Done" : (existing ? "Save details and continue" : "Continue to dashboard");
   $("application-form-panel").style.display = "block";
   showView("student-details");
 }
