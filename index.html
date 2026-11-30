@@ -1398,12 +1398,12 @@ body{background:#f3f7f5!important;color:#20352e!important}
 }
 
 
-/* Admin navigation: native links jump to visible sections; works without JavaScript tab handlers. */
+/* Admin navigation: each control opens its own working panel. */
 #admin-view .admin-page-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;position:static;padding:0;margin:18px 0 22px;background:transparent;border:0;box-shadow:none}
 #admin-view .admin-page-nav a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #dce5ed;background:#fff;color:#176b45;border-radius:12px;padding:13px 12px;font-weight:800;font-size:13px;min-height:48px}
-#admin-view .admin-page-panel{display:block!important;visibility:visible!important;opacity:1!important;scroll-margin-top:18px}
+#admin-view .admin-page-nav a[aria-current="page"]{background:#176b45;color:#fff;border-color:#176b45;box-shadow:0 5px 14px rgba(23,107,69,.16)}
+#admin-view .admin-page-panel{display:none!important;visibility:visible;opacity:1;scroll-margin-top:18px;margin-bottom:18px!important}
 #admin-view .admin-page-panel.admin-page-active{display:block!important}
-#admin-view .admin-page-panel{margin-bottom:18px!important}
 #admin-view .admin-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:15px;background:#f3f7fa;border:1px solid #e0e9ef;border-radius:14px}
 #admin-view .admin-page-toolbar strong{display:block;color:#102a43;font-size:14px}
 #admin-view .admin-page-toolbar small{display:block;color:#718096;margin-top:3px}
@@ -1566,7 +1566,41 @@ function bindAdminControls() {
     bulkUpdateApplications(status, true);
   }));
 
-  // Navigation now uses native in-page links; no JavaScript click handler is required.
+  // Show one admin section at a time and keep the selected navigation control highlighted.
+  const adminNav = view.querySelector(".admin-page-nav");
+  const adminPanels = Array.from(view.querySelectorAll(".admin-page-panel"));
+  const appFilters = view.querySelector(".admin-filter-bar");
+  function openAdminPanel(panelId, updateHash = true) {
+    const target = adminPanels.find(panel => panel.id === panelId) || adminPanels[0];
+    if (!target) return;
+    adminPanels.forEach(panel => {
+      const active = panel === target;
+      panel.classList.toggle("admin-page-active", active);
+      panel.setAttribute("aria-hidden", active ? "false" : "true");
+    });
+    adminNav?.querySelectorAll("a[href^='#']").forEach(link => {
+      const active = link.getAttribute("href") === "#" + target.id;
+      if (active) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    });
+    if (appFilters) appFilters.hidden = target.id !== "admin-applications-panel";
+    if (updateHash && window.location.hash !== "#" + target.id) {
+      history.replaceState(null,"","#" + target.id);
+    }
+    target.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  if (adminNav) {
+    adminNav.querySelectorAll("a[href^='#']").forEach(link => {
+      link.addEventListener("click", event => {
+        const panelId = link.getAttribute("href").slice(1);
+        if (!adminPanels.some(panel => panel.id === panelId)) return;
+        event.preventDefault();
+        openAdminPanel(panelId);
+      });
+    });
+  }
+  openAdminPanel(adminPanels.some(panel => panel.id === window.location.hash.slice(1))
+    ? window.location.hash.slice(1) : "admin-applications-panel", false);
 }
 async function routeSignedInUser() {
   if (!currentUser) { $("admin-view")?.remove(); showView("home"); return; }
