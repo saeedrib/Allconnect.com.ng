@@ -2469,11 +2469,15 @@ function addPageScrollControls() {
 function initApplicationWizard() {
   const form = $("application-form");
   if (!form || form.dataset.wizardReady === "yes") return;
-  const sections = Array.from(form.querySelectorAll(":scope > .application-form-section"));
+  const sections = Array.from(form.querySelectorAll(".application-form-section:not(.wizard-review-step)"));
   const review = $("application-review-step");
   const next = $("application-wizard-next");
   const back = $("application-wizard-back");
   const submit = $("submit-application");
+  if (!sections.length || !review || !next || !back || !submit) {
+    console.error("AllConnect application wizard: required controls are missing.");
+    return;
+  }
   const names = ["Personal Information","Education Details","Bank Details","NIN Verification","Review & Submit"];
   let step = 0;
   const total = 5;
@@ -2523,7 +2527,15 @@ function initApplicationWizard() {
   function validateStep() {
     for (const id of fieldsByStep[step] || []) {
       const field = $(id);
-      if (!field || !field.reportValidity()) return false;
+      if (!field) {
+        console.error("AllConnect application wizard: missing field", id);
+        return false;
+      }
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        field.focus();
+        return false;
+      }
     }
     if(step===0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("app-email").value.trim())) {
       $("app-email").setCustomValidity("Please use the email address linked to your account.");
@@ -2539,8 +2551,16 @@ function initApplicationWizard() {
     }
     return true;
   }
-  next.addEventListener("click",()=>{if(validateStep()) showStep(step+1);});
-  back.addEventListener("click",()=>showStep(step-1));
+  next.addEventListener("click",(event)=>{
+    event.preventDefault();
+    event.stopPropagation();
+    if (validateStep()) showStep(step+1);
+  });
+  back.addEventListener("click",(event)=>{
+    event.preventDefault();
+    event.stopPropagation();
+    showStep(step-1);
+  });
   form.dataset.wizardReady = "yes";
   form.resetWizard = () => showStep(0);
   showStep(0);
