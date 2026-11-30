@@ -606,8 +606,18 @@ async function loadApplication() {
   }
   const missingPayoutFields = ["nin","bank_name","account_number","account_name"]
     .filter(key => !String(savedPayout?.[key] ?? "").trim());
-  if (missingPayoutFields.length) {
+  // Legacy applicants submitted before the bank/NIN requirement was introduced.
+  // The observed transition in existing records is between 24 and 28 Nov 2026.
+  const legacyCutoff = new Date("2026-11-25T00:00:00+01:00");
+  const isLegacyApplicant = Boolean(data.submitted_at && new Date(data.submitted_at) < legacyCutoff);
+  if (missingPayoutFields.length && isLegacyApplicant) {
     await showStudentDetailsForm(data, savedPayout || null, true);
+    return false;
+  }
+  if (missingPayoutFields.length && !isLegacyApplicant) {
+    showView("student-details");
+    $("application-form-panel").style.display = "none";
+    showMessage("details-msg", "Your account details need assistance from programme support. Please contact support@allconnect.com.ng.");
     return false;
   }
   if (!data.tracking_id) {
@@ -637,7 +647,7 @@ async function loadApplication() {
   $("application-status-panel").style.display = "block";
   const personal = data.personal_details || {};
   const identityPanel = $("identity-verification-panel");
-  if (identityPanel) {
+  if (identityPanel && savedPayout) {
     identityPanel.style.display = "block";
     const bankStatus = savedPayout.bank_verification_status || "pending";
     const ninStatus = savedPayout.nin_verification_status || "pending";
