@@ -369,37 +369,39 @@ async function loadAdminReceiptReviews(applications) {
       <td><strong>${escapeHTML(p.full_name || "Student")}</strong><small>${escapeHTML(app.tracking_id || "")}</small></td>
       <td>${escapeHTML(app.institution_name || "—")}<small>${escapeHTML(app.student_id || "—")}</small></td>
       <td>${link}<small>${r ? new Date(r.uploaded_at).toLocaleString() : ""}</small></td>
-      <td>${r ? '<div class="admin-receipt-actions"><div class="admin-direct-actions">'+actions+'</div><input type="text" id="receipt-note-'+escapeHTML(r.id)+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(r.admin_note || "")+'"><label><input type="checkbox" id="withdraw-enabled-'+escapeHTML(app.id)+'" '+checked+' '+disabled+'> Enable withdrawal</label><small>Only enable after confirming funds are available.</small></div>' : '<small>Waiting for student upload</small>'}</td>
+      <td>${r ? '<div class="admin-receipt-actions"><div class="admin-direct-actions">'+actions+'</div><input type="text" id="receipt-note-'+escapeHTML(r.id)+'" maxlength="500" placeholder="Admin note" value="'+escapeHTML(r.admin_note || "")+'"><label><input type="checkbox" id="withdraw-enabled-'+escapeHTML(app.id)+'" '+checked+' '+disabled+'> Enable withdrawal</label><small>Only enable after confirming funds are available.</small><button class="btn btn-outline receipt-withdrawal-save" data-app-id="'+escapeHTML(app.id)+'" data-receipt-id="'+escapeHTML(r.id)+'" type="button">Save withdrawal access</button></div>' : '<small>Waiting for student upload</small>'}</td>
     </tr>`;
   }));
   box.innerHTML = '<div class="table-wrap"><table class="admin-review-table"><thead><tr><th>Student</th><th>Institution / Matric</th><th>Receipt file</th><th>Review &amp; withdrawal control</th></tr></thead><tbody>' + receiptRows.join("") + '</tbody></table></div>';
   box.querySelectorAll(".admin-status-action[data-receipt-id]").forEach(btn => btn.addEventListener("click", () => saveReceiptReview(btn.dataset.appId, btn.dataset.receiptId, btn.dataset.status, btn)));
+  box.querySelectorAll(".receipt-withdrawal-save").forEach(btn => btn.addEventListener("click", () => saveReceiptWithdrawalAccess(btn.dataset.appId, btn.dataset.receiptId, btn)));
 }
 async function saveReceiptReview(applicationId, receiptId, status, button) {
   const note = $("receipt-note-" + receiptId)?.value.trim() || null;
-  const enabled = status === "verified" && ($("withdraw-enabled-" + applicationId)?.checked || false);
   if (!["pending","under_review","verified","rejected"].includes(status)) return;
   const original = button.textContent;
   button.disabled = true; button.textContent = "Saving…";
-  const { error: receiptError } = await supabase.from("student_receipts").update({
+  const { error } = await supabase.from("student_receipts").update({
     status, admin_note: note, reviewed_at: status === "pending" ? null : new Date().toISOString()
   }).eq("id", receiptId);
-  if (receiptError) {
-    button.disabled = false; button.textContent = original;
-    showMessage("admin-msg", "Receipt review failed: " + receiptError.message);
-    return;
-  }
-  const { error: appError } = await supabase.from("loan_applications").update({
-    withdrawal_enabled: enabled && status === "verified"
-  }).eq("id", applicationId);
-  if (appError) {
-    button.disabled = false; button.textContent = original;
-    showMessage("admin-msg", "Receipt was reviewed, but withdrawal access could not be updated: " + appError.message);
-    return;
-  }
-  showMessage("admin-msg", "Receipt status saved immediately.", "success");
+  button.disabled = false; button.textContent = original;
+  if (error) { showMessage("admin-msg", "Receipt review failed: " + error.message); return; }
+  showMessage("admin-msg", "Receipt status saved immediately. Disbursement settings were not changed.","success");
   const {data: applications} = await supabase.from("loan_applications").select("*").order("submitted_at",{ascending:false});
   await loadAdminReceiptReviews(applications || []);
+}
+async function saveReceiptWithdrawalAccess(applicationId, receiptId, button) {
+  const {data: receipt,error:receiptError} = await supabase.from("student_receipts").select("status").eq("id",receiptId).maybeSingle();
+  if (receiptError || receipt?.status !== "verified") {
+    showMessage("admin-msg","Verify the tuition receipt before changing withdrawal access.");
+    return;
+  }
+  const enabled = $("withdraw-enabled-" + applicationId)?.checked || false;
+  button.disabled = true; button.textContent = "Saving…";
+  const {error} = await supabase.from("loan_applications").update({withdrawal_enabled:enabled}).eq("id",applicationId);
+  button.disabled = false; button.textContent = "Save withdrawal access";
+  if (error) { showMessage("admin-msg","Withdrawal access could not be updated: "+error.message); return; }
+  showMessage("admin-msg",enabled?"Withdrawal access enabled.":"Withdrawal access disabled.","success");
 }
 
 async function loadAdminWithdrawalRequests() {
