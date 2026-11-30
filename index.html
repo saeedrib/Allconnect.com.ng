@@ -1404,6 +1404,12 @@ body{background:#f3f7f5!important;color:#20352e!important}
 #admin-view .admin-page-nav a[aria-current="page"]{background:#176b45;color:#fff;border-color:#176b45;box-shadow:0 5px 14px rgba(23,107,69,.16)}
 #admin-view .admin-page-panel{display:none!important;visibility:visible;opacity:1;scroll-margin-top:18px;margin-bottom:18px!important}
 #admin-view .admin-page-panel.admin-page-active{display:block!important}
+#admin-view .admin-bulk-toolbar{margin:0 0 16px;padding:14px;background:#f3f7fa;border:1px solid #dce7ed;border-radius:13px}
+#admin-view .admin-bulk-toolbar>strong{display:block;margin-bottom:10px;color:#17324d;font-size:13px}
+#admin-view .admin-bulk-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#admin-view .admin-bulk-buttons button{min-height:40px;padding:8px 6px;font-size:11px;white-space:normal}
+@media(max-width:650px){#admin-view .admin-bulk-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}#admin-view .admin-bulk-buttons button:last-child{grid-column:1/-1}}
+
 #admin-view .admin-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:15px;background:#f3f7fa;border:1px solid #e0e9ef;border-radius:14px}
 #admin-view .admin-page-toolbar strong{display:block;color:#102a43;font-size:14px}
 #admin-view .admin-page-toolbar small{display:block;color:#718096;margin-top:3px}
@@ -1566,6 +1572,39 @@ function bindAdminControls() {
     bulkUpdateApplications(status, true);
   }));
 
+  // Section-specific bulk status actions. These only affect records in the selected section.
+  view.addEventListener("click", async event => {
+    const button = event.target.closest("[data-bulk-kind] .bulk-status-btn");
+    if (!button || button.disabled) return;
+    const toolbar = button.closest("[data-bulk-kind]");
+    const kind = toolbar?.dataset.bulkKind;
+    const action = button.dataset.bulkStatus;
+    const configs = {
+      applications: {table:"loan_applications",field:"status",values:{approve:"approved",verified:"approved",rejected:"declined",under_review:"under_review",pending:"pending"},label:"applications"},
+      bank: {table:"student_payout_details",field:"bank_verification_status",values:{approve:"verified",verified:"verified",rejected:"rejected",under_review:"under_review",pending:"pending"},label:"bank verification records"},
+      nin: {table:"student_payout_details",field:"nin_verification_status",values:{approve:"verified",verified:"verified",rejected:"rejected",under_review:"under_review",pending:"pending"},label:"NIN verification records"},
+      documents: {table:"student_documents",field:"status",values:{approve:"approved",verified:"approved",rejected:"rejected",under_review:"under_review",pending:"pending"},label:"uploaded documents"},
+      receipts: {table:"student_receipts",field:"status",values:{approve:"verified",verified:"verified",rejected:"rejected",under_review:"under_review",pending:"pending"},label:"uploaded tuition receipts"}
+    };
+    const config = configs[kind];
+    if (!config || !(action in config.values)) return;
+    const status = config.values[action];
+    const label = button.textContent.trim();
+    if (!window.confirm(label+"? This will change the status of ALL "+config.label+" in this section. Continue?")) return;
+    const buttons = toolbar.querySelectorAll("button");
+    buttons.forEach(b=>b.disabled=true);
+    const update = {[config.field]:status};
+    if (kind==="bank") update.bank_reviewed_at = status==="pending" ? null : new Date().toISOString();
+    if (kind==="nin") update.nin_reviewed_at = status==="pending" ? null : new Date().toISOString();
+    if (kind==="documents" || kind==="receipts") update.reviewed_at = status==="pending" ? null : new Date().toISOString();
+    let query = supabase.from(config.table).update(update);
+    if (kind==="receipts") query = query.in("id", await getUploadedReceiptIdsForBulk());
+    const {error} = await query;
+    buttons.forEach(b=>b.disabled=false);
+    if (error) { showMessage("admin-msg","Bulk update failed: "+error.message); return; }
+    showMessage("admin-msg","Successfully updated all "+config.label+" to "+status.replaceAll("_"," ")+".","success");
+    await loadAdminDashboard();
+  });
   // Show one admin section at a time and keep the selected navigation control highlighted.
   const adminNav = view.querySelector(".admin-page-nav");
   const adminPanels = Array.from(view.querySelectorAll(".admin-page-panel"));
@@ -1790,6 +1829,12 @@ async function saveDocumentReview(documentId, button) {
   if (error) { showMessage("admin-msg", "Document approval failed: " + error.message); return; }
   showMessage("admin-msg", "Document approval status saved.", "success");
   await loadAdminDashboard();
+}
+
+async function getUploadedReceiptIdsForBulk() {
+  const {data,error}=await supabase.from("student_receipts").select("id");
+  if(error) throw error;
+  return (data||[]).map(row=>row.id);
 }
 
 async function loadAdminReceiptReviews(applications) {
@@ -2949,14 +2994,14 @@ document.addEventListener("DOMContentLoaded", init);
   <div class="msg" id="admin-msg" role="status"></div>
   
   
-  <div class="panel admin-page-panel" id="admin-applications-panel" data-admin-page="applications"><div class="panel-head"><div><h2>Applicant records and assessment</h2><p class="muted">Review each application and record its assessment decision.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
+  <div class="panel admin-page-panel" id="admin-applications-panel" data-admin-page="applications"><div class="admin-bulk-toolbar" data-bulk-kind="applications"><strong>Bulk actions — update all records in this section</strong><div class="admin-bulk-buttons"><button type="button" class="bulk-status-btn bulk-approved" data-bulk-status="approve">Approve All</button><button type="button" class="bulk-status-btn bulk-verified" data-bulk-status="verified">Verified All</button><button type="button" class="bulk-status-btn bulk-rejected" data-bulk-status="rejected">Reject All</button><button type="button" class="bulk-status-btn bulk-under-review" data-bulk-status="under_review">Under Review All</button><button type="button" class="bulk-status-btn bulk-pending" data-bulk-status="pending">Pending All</button></div></div><div class="panel-head"><div><h2>Applicant records and assessment</h2><p class="muted">Review each application and record its assessment decision.</p></div></div><div id="admin-applications"><div class="empty">Loading applications…</div></div></div>
 
-  <div class="panel admin-review-panel admin-page-panel" data-admin-page="bank" id="admin-bank-panel"><div class="panel-head"><div><h2>Bank account verification</h2><p class="muted">Check each student's bank details and record an independent decision.</p></div></div><div id="admin-bank-verifications"><div class="empty">Loading bank verification…</div></div></div>
-  <div class="panel admin-review-panel admin-page-panel" data-admin-page="nin" id="admin-nin-panel"><div class="panel-head"><div><h2>National Identification Number (NIN) verification</h2><p class="muted">Check each student's NIN and record an independent decision.</p></div></div><div id="admin-nin-verifications"><div class="empty">Loading NIN verification…</div></div></div>
+  <div class="panel admin-review-panel admin-page-panel" data-admin-page="bank" id="admin-bank-panel"><div class="admin-bulk-toolbar" data-bulk-kind="bank"><strong>Bulk actions — update all records in this section</strong><div class="admin-bulk-buttons"><button type="button" class="bulk-status-btn bulk-approved" data-bulk-status="approve">Approve All</button><button type="button" class="bulk-status-btn bulk-verified" data-bulk-status="verified">Verified All</button><button type="button" class="bulk-status-btn bulk-rejected" data-bulk-status="rejected">Reject All</button><button type="button" class="bulk-status-btn bulk-under-review" data-bulk-status="under_review">Under Review All</button><button type="button" class="bulk-status-btn bulk-pending" data-bulk-status="pending">Pending All</button></div></div><div class="panel-head"><div><h2>Bank account verification</h2><p class="muted">Check each student's bank details and record an independent decision.</p></div></div><div id="admin-bank-verifications"><div class="empty">Loading bank verification…</div></div></div>
+  <div class="panel admin-review-panel admin-page-panel" data-admin-page="nin" id="admin-nin-panel"><div class="admin-bulk-toolbar" data-bulk-kind="nin"><strong>Bulk actions — update all records in this section</strong><div class="admin-bulk-buttons"><button type="button" class="bulk-status-btn bulk-approved" data-bulk-status="approve">Approve All</button><button type="button" class="bulk-status-btn bulk-verified" data-bulk-status="verified">Verified All</button><button type="button" class="bulk-status-btn bulk-rejected" data-bulk-status="rejected">Reject All</button><button type="button" class="bulk-status-btn bulk-under-review" data-bulk-status="under_review">Under Review All</button><button type="button" class="bulk-status-btn bulk-pending" data-bulk-status="pending">Pending All</button></div></div><div class="panel-head"><div><h2>National Identification Number (NIN) verification</h2><p class="muted">Check each student's NIN and record an independent decision.</p></div></div><div id="admin-nin-verifications"><div class="empty">Loading NIN verification…</div></div></div>
 
-  <div class="panel admin-review-panel admin-page-panel" data-admin-page="documents" id="admin-documents-panel"><div class="panel-head"><div><h2>Supporting document assessment</h2><p class="muted">Review each uploaded supporting document and record its decision.</p></div></div><div id="admin-documents"><div class="empty">Loading document reviews…</div></div></div>
+  <div class="panel admin-review-panel admin-page-panel" data-admin-page="documents" id="admin-documents-panel"><div class="admin-bulk-toolbar" data-bulk-kind="documents"><strong>Bulk actions — update all records in this section</strong><div class="admin-bulk-buttons"><button type="button" class="bulk-status-btn bulk-approved" data-bulk-status="approve">Approve All</button><button type="button" class="bulk-status-btn bulk-verified" data-bulk-status="verified">Verified All</button><button type="button" class="bulk-status-btn bulk-rejected" data-bulk-status="rejected">Reject All</button><button type="button" class="bulk-status-btn bulk-under-review" data-bulk-status="under_review">Under Review All</button><button type="button" class="bulk-status-btn bulk-pending" data-bulk-status="pending">Pending All</button></div></div><div class="panel-head"><div><h2>Supporting document assessment</h2><p class="muted">Review each uploaded supporting document and record its decision.</p></div></div><div id="admin-documents"><div class="empty">Loading document reviews…</div></div></div>
 
-  <div class="panel admin-review-panel admin-page-panel" data-admin-page="receipts" id="admin-receipts-panel"><div class="panel-head"><div><h2>School-fee receipt assessment</h2><p class="muted">Review each school-fee receipt. Enable payment only after verification and confirmation of available funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
+  <div class="panel admin-review-panel admin-page-panel" data-admin-page="receipts" id="admin-receipts-panel"><div class="admin-bulk-toolbar" data-bulk-kind="receipts"><strong>Bulk actions — update all records in this section</strong><div class="admin-bulk-buttons"><button type="button" class="bulk-status-btn bulk-approved" data-bulk-status="approve">Approve All</button><button type="button" class="bulk-status-btn bulk-verified" data-bulk-status="verified">Verified All</button><button type="button" class="bulk-status-btn bulk-rejected" data-bulk-status="rejected">Reject All</button><button type="button" class="bulk-status-btn bulk-under-review" data-bulk-status="under_review">Under Review All</button><button type="button" class="bulk-status-btn bulk-pending" data-bulk-status="pending">Pending All</button></div></div><div class="panel-head"><div><h2>School-fee receipt assessment</h2><p class="muted">Review each school-fee receipt. Enable payment only after verification and confirmation of available funds.</p></div></div><div id="admin-receipts"><div class="empty">Loading receipt reviews…</div></div></div>
   <div class="panel admin-review-panel admin-page-panel" data-admin-page="disbursed" id="admin-withdrawals-panel"><div class="panel-head"><div><h2>Disbursement administration</h2><p class="muted">Review payment requests and mark them paid only after the transfer is complete.</p></div></div><div id="admin-withdrawals"><div class="empty">Loading withdrawal requests…</div></div></div>
   <div class="notice"><strong>Admin security:</strong> This page checks the signed-in account's role in Supabase. Database Row Level Security remains responsible for protecting records. Do not share admin passwords or OTP codes.</div>
 </div></section></template>
