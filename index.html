@@ -2469,98 +2469,143 @@ function addPageScrollControls() {
 function initApplicationWizard() {
   const form = $("application-form");
   if (!form || form.dataset.wizardReady === "yes") return;
-  const sections = Array.from(form.querySelectorAll(".application-form-section:not(.wizard-review-step)"));
+
+  // Use only the four actual form pages; the review page is handled separately.
+  const sections = Array.from(form.children).filter(el =>
+    el.classList && el.classList.contains("application-form-section") &&
+    !el.classList.contains("wizard-review-step")
+  );
   const review = $("application-review-step");
   const next = $("application-wizard-next");
   const back = $("application-wizard-back");
   const submit = $("submit-application");
-  if (!sections.length || !review || !next || !back || !submit) {
-    console.error("AllConnect application wizard: required controls are missing.");
+  const controls = $("application-wizard-controls");
+
+  if (sections.length !== 4 || !review || !next || !back || !submit || !controls) {
+    console.error("AllConnect wizard setup failed: expected four form sections and all wizard buttons.");
     return;
   }
+
   const names = ["Personal Information","Education Details","Bank Details","NIN Verification","Review & Submit"];
-  let step = 0;
-  const total = 5;
   const fieldsByStep = [
     ["app-full-name","app-email","app-phone","app-state"],
     ["app-institution","app-course","app-student-id","app-level"],
     ["app-bank-name","app-account-number","app-account-name"],
     ["app-nin","app-data-consent"]
   ];
+  let step = 0;
+
+  let notice = $("application-wizard-message");
+  if (!notice) {
+    notice = document.createElement("p");
+    notice.id = "application-wizard-message";
+    notice.setAttribute("role","status");
+    notice.setAttribute("aria-live","polite");
+    notice.style.cssText = "display:none;margin:12px 0 0;padding:11px 13px;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:13px;line-height:1.5";
+    controls.insertAdjacentElement("afterend",notice);
+  }
+
   const valueFor = id => {
     const el = $(id);
     if (!el) return "—";
     if (el.type === "checkbox") return el.checked ? "Confirmed" : "Not confirmed";
     return (el.value || "").trim() || "—";
   };
+
   function renderReview() {
+    const summary = $("application-review-summary");
     const labels = [
       ["Full Name","app-full-name"],["Email Address","app-email"],["Phone Number","app-phone"],["State of Origin","app-state"],
       ["Institution","app-institution"],["Course of Study","app-course"],["Matric Number","app-student-id"],["Current Level","app-level"],
       ["Bank Name","app-bank-name"],["Account Number","app-account-number"],["Account Name","app-account-name"],["NIN","app-nin"]
     ];
-    $("application-review-summary").innerHTML = labels.map(([label,id]) =>
+    summary.innerHTML = labels.map(([label]) =>
       '<div class="wizard-review-item"><small>'+label+'</small><strong></strong></div>'
     ).join("");
-    Array.from($("application-review-summary").children).forEach((item,index) => {
+    Array.from(summary.children).forEach((item,index) => {
       item.querySelector("strong").textContent = valueFor(labels[index][1]);
     });
   }
+
+  function showMessage(message) {
+    notice.textContent = message || "";
+    notice.style.display = message ? "block" : "none";
+  }
+
   function showStep(target) {
-    step = Math.max(0,Math.min(total-1,target));
+    step = Math.max(0,Math.min(4,target));
     sections.forEach((section,index) => { section.hidden = index !== step; });
     review.hidden = step !== 4;
     back.disabled = step === 0;
     next.hidden = step === 4;
     submit.style.display = step === 4 ? "inline-flex" : "none";
-    $("application-wizard-step-label").textContent = "Step " + (step+1) + " of " + total;
+    $("application-wizard-step-label").textContent = "Step " + (step+1) + " of 5";
     $("application-wizard-step-name").textContent = names[step];
-    $("application-wizard-bar").style.width = (((step+1)/total)*100) + "%";
+    $("application-wizard-bar").style.width = (((step+1)/5)*100) + "%";
     Array.from($("application-wizard-dots").children).forEach((dot,index) => {
       dot.classList.toggle("active",index===step);
       dot.classList.toggle("done",index<step);
     });
-    if(step===4) renderReview();
-    const heading = $("application-form-panel");
-    if(heading) heading.scrollIntoView({behavior:"smooth",block:"start"});
+    if (step === 4) renderReview();
+    showMessage("");
+    const panel = $("application-form-panel");
+    if (panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
   }
+
   function validateStep() {
     for (const id of fieldsByStep[step] || []) {
       const field = $(id);
       if (!field) {
-        console.error("AllConnect application wizard: missing field", id);
+        showMessage("A required field is missing. Please refresh the page and try again.");
+        console.error("AllConnect wizard missing field:",id);
         return false;
       }
-      if (!field.checkValidity()) {
+      if (field.type === "checkbox" && !field.checked) {
+        showMessage("Please tick the confirmation box before continuing.");
+        field.focus();
+        return false;
+      }
+      if (field.type !== "checkbox" && !String(field.value || "").trim()) {
+        showMessage("Please complete: " + (field.labels && field.labels[0] ? field.labels[0].textContent : "the required field") + ".");
+        field.focus();
+        return false;
+      }
+      if (field.type !== "checkbox" && !field.checkValidity()) {
+        showMessage("Please check the highlighted information and correct it before continuing.");
         field.reportValidity();
         field.focus();
         return false;
       }
     }
-    if(step===0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("app-email").value.trim())) {
-      $("app-email").setCustomValidity("Please use the email address linked to your account.");
-      $("app-email").reportValidity(); $("app-email").setCustomValidity(""); return false;
+    if (step === 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("app-email").value.trim())) {
+      showMessage("Your account email is missing or invalid. Please log out and log in again.");
+      return false;
     }
-    if(step===2 && !/^[0-9]{10}$/.test($("app-account-number").value.trim())) {
-      $("app-account-number").setCustomValidity("Enter a valid 10-digit account number.");
-      $("app-account-number").reportValidity(); $("app-account-number").setCustomValidity(""); return false;
+    if (step === 2 && !/^[0-9]{10}$/.test($("app-account-number").value.trim())) {
+      showMessage("Enter a valid 10-digit bank account number.");
+      $("app-account-number").focus();
+      return false;
     }
-    if(step===3 && !/^[0-9]{11}$/.test($("app-nin").value.trim())) {
-      $("app-nin").setCustomValidity("Enter a valid 11-digit NIN.");
-      $("app-nin").reportValidity(); $("app-nin").setCustomValidity(""); return false;
+    if (step === 3 && !/^[0-9]{11}$/.test($("app-nin").value.trim())) {
+      showMessage("Enter your 11-digit NIN.");
+      $("app-nin").focus();
+      return false;
     }
     return true;
   }
-  next.addEventListener("click",(event)=>{
+
+  // Assign click handlers directly so an old/stale listener cannot block navigation.
+  next.onclick = function(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (validateStep()) showStep(step+1);
-  });
-  back.addEventListener("click",(event)=>{
+    if (validateStep()) showStep(step + 1);
+  };
+  back.onclick = function(event) {
     event.preventDefault();
     event.stopPropagation();
-    showStep(step-1);
-  });
+    if (step > 0) showStep(step - 1);
+  };
+
   form.dataset.wizardReady = "yes";
   form.resetWizard = () => showStep(0);
   showStep(0);
